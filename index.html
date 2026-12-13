@@ -1145,7 +1145,7 @@ function showLock(msg) {
   lockEl.hidden = false; lockEl.classList.remove("open");
   $("slotRow").className = "slots";
   $("lockMsg").textContent = msg || (cloud
-    ? `Enter your GitHub passphrase: the long one (12+ characters), not the laptop code. Latest snapshot: ${ageText(snapAge())} old.`
+    ? `Enter your GitHub passphrase (the second code you chose). Latest snapshot: ${ageText(snapAge())} old.`
     : "Enter your laptop access code to open the deck.");
   codeIn.value = ""; drawSlots();
   $("lockFoot").textContent = cloud ? "Type the passphrase on your keyboard · Enter to unlock"
@@ -1192,7 +1192,7 @@ async function submitCode() {
   }
   row.className = "slots bad shake";
   $("lockMsg").textContent = body.error === "passphrase"
-    ? "Wrong passphrase. Use the 12+ character one you chose second in the Terra window, not the laptop code."
+    ? "Wrong passphrase. Use your GitHub passphrase, the second code you chose."
     : body.error === "locked"
     ? `Too many wrong tries. Wait ${body.wait_s} seconds.`
     : `Wrong code. ${body.left} ${body.left === 1 ? "try" : "tries"} left before a 60-second lockout.`;

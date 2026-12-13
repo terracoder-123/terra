@@ -3,3 +3,4 @@ __pycache__/
 terra.secret.json
 terra.publish.json
 .publish.git/
+*.log

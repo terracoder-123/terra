@@ -91,12 +91,12 @@ def set_code() -> None:
 def set_publish_code() -> None:
     print("\nSTEP 2 of 2 - GITHUB passphrase. You type THIS one on terracoder-123.github.io/terra.")
     print("It unlocks your REAL numbers on the public GitHub site (the laptop code does not).")
-    print("Anyone can download the encrypted file and guess offline, so make it long:")
-    print("12+ characters, e.g. four random words. It is never stored, only a key derived from it.")
+    print("Anyone can download the encrypted file and guess offline: 9+ characters, and not a")
+    print("word or a name (mix letters and digits). It is never stored, only a key derived from it.")
     while True:
-        a = getpass.getpass("Choose a publish passphrase: ")
-        if len(a) < 12:
-            print("Too short, use at least 12 characters.")
+        a = getpass.getpass("Choose a GitHub passphrase (9+ characters): ")
+        if len(a) < 9:
+            print("Too short, use at least 9 characters.")
         elif getpass.getpass("Type it again: ") != a:
             print("Those don't match. Try again.")
         else:
@@ -278,10 +278,14 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if sys.stdout is None:  # pythonw (background): no console, so print to a log file
+        sys.stdout = sys.stderr = open(HERE / "terra.log", "a", encoding="utf-8", buffering=1)
     if "--set-code" in sys.argv or not SECRET.exists():
         set_code()
     if "--set-publish-code" in sys.argv or (not PUBLISH_KEY.exists() and "--no-publish" not in sys.argv):
         set_publish_code()
+    if "--setup" in sys.argv:  # codes only; start_terra.bat starts the server in the background
+        sys.exit()
     if PUBLISH_KEY.exists() and "--no-publish" not in sys.argv:
         threading.Thread(target=publisher, daemon=True, name="publisher").start()
     print(f"Terra on http://127.0.0.1:{PORT}")

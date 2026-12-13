@@ -24,7 +24,7 @@ start_terra.bat        (or: python server.py)
 
 **Access code.** On first start the console asks you to choose a code (4+ characters, typed twice). Only a salted PBKDF2 hash is stored, in `terra.secret.json`, which git ignores. Change it any time with `python server.py --set-code`. The live data endpoint answers only to an unlocked session. Five wrong tries block entry for 60 seconds, and the deck relocks after 10 idle minutes or when you press `L`. The public demo has no lock because it holds no real data.
 
-**Publish passphrase.** On first start the console also asks for a publish passphrase (12+ characters; four random words is ideal). It unlocks the real numbers on the GitHub site. The encrypted file is public, so a long passphrase is what keeps it private. Only a key derived from it is stored, in `terra.publish.json` (git-ignored). Change it with `python server.py --set-publish-code`. Run with `--no-publish` to keep everything local. Snapshots only go up while Terra is running, and the site warns when the latest one is over 20 minutes old.
+**Publish passphrase.** On first start the console also asks for a publish passphrase (9+ characters, not a word or a name). It unlocks the real numbers on the GitHub site. The encrypted file is public, so a long passphrase is what keeps it private. Only a key derived from it is stored, in `terra.publish.json` (git-ignored). Change both codes any time with `reset_codes.bat`. Run with `--no-publish` to keep everything local. Snapshots only go up while Terra is running, and the site warns when the latest one is over 20 minutes old.
 
 Python 3.10+, standard library only. MIDAS must be running on :8080 and GOLDBRAIN's console on :5000. If one is down, its card says so.
 
