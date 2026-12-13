@@ -10,12 +10,24 @@ Serves this folder plus /api/terra, which merges:
   AI SKILLS LAB  git log + a HEAD check on both live sites
 
 Binds 127.0.0.1 only. GitHub Pages serves the same index.html with demo.json.
+
+ACCESS CODE: /api/terra answers only to a session cookie issued by
+/api/unlock. The code is stored as a salted PBKDF2 hash in terra.secret.json
+(git-ignored); you choose it on first start, or again with --set-code.
+Five wrong tries lock entry for 60 seconds.
 """
 from __future__ import annotations
 
+import getpass
+import hashlib
+import hmac
 import json
+import os
+import secrets
 import subprocess
+import sys
 import time
+from http.cookies import SimpleCookie
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
@@ -35,6 +47,53 @@ LAB_SITES = {"Firebase": "https://ai-skills-lab-ar26.web.app",
 MIDAS_DROP = ("log", "shadow", "incoming", "rejected", "paperbook", "quietbook",
               "scalpbook", "majors", "prereg", "signals", "pipeline")
 _site_cache: dict = {"ts": 0, "v": {}}
+SECRET = Path(os.environ.get("TERRA_SECRET", HERE / "terra.secret.json"))
+SESSION_S = 12 * 3600
+SESSIONS: dict[str, float] = {}          # token -> expiry
+FAILS = {"n": 0, "until": 0.0}
+# only these are ever served from disk - never server.py or terra.secret.json
+PUBLIC = {"/": "index.html", "/index.html": "index.html", "/demo.json": "demo.json",
+          "/assets/terra-hunter-01.webp": "assets/terra-hunter-01.webp"}
+
+
+def _hash(code: str, salt: bytes) -> str:
+    return hashlib.pbkdf2_hmac("sha256", code.encode(), salt, 200_000).hex()
+
+
+def set_code() -> None:
+    while True:
+        a = getpass.getpass("Choose a Terra access code (4+ characters): ")
+        if len(a) < 4:
+            print("Too short, use at least 4 characters.")
+        elif getpass.getpass("Type it again: ") != a:
+            print("Those don't match. Try again.")
+        else:
+            break
+    salt = secrets.token_bytes(16)
+    SECRET.write_text(json.dumps({"salt": salt.hex(), "hash": _hash(a, salt)}), encoding="utf-8")
+    print("Access code saved.")
+
+
+def code_ok(code: str) -> bool:
+    s = json.loads(SECRET.read_text(encoding="utf-8"))
+    return hmac.compare_digest(_hash(code, bytes.fromhex(s["salt"])), s["hash"])
+
+
+def unlock(code: str) -> tuple[int, dict, str | None]:
+    """(status, body, new_token). Lockout is global: one person, one machine."""
+    now = time.time()
+    if now < FAILS["until"]:
+        return 429, {"error": "locked", "wait_s": int(FAILS["until"] - now) + 1}, None
+    if code_ok(code):
+        FAILS.update(n=0, until=0.0)
+        tok = secrets.token_urlsafe(32)
+        SESSIONS[tok] = now + SESSION_S
+        return 200, {"ok": True}, tok
+    FAILS["n"] += 1
+    if FAILS["n"] >= 5:
+        FAILS.update(n=0, until=now + 60)
+        return 429, {"error": "locked", "wait_s": 60}, None
+    return 401, {"error": "wrong", "left": 5 - FAILS["n"]}, None
 
 
 def get_json(url: str, timeout: float = 4):
@@ -91,21 +150,63 @@ def terra() -> dict:
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def _json(self, code: int, body: dict, cookie: str | None = None) -> None:
+        raw = json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        if cookie is not None:
+            self.send_header("Set-Cookie", f"terra={cookie}; HttpOnly; SameSite=Strict; Path=/"
+                             + ("; Max-Age=0" if cookie == "" else f"; Max-Age={SESSION_S}"))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _token(self) -> str | None:
+        c = SimpleCookie(self.headers.get("Cookie", "")).get("terra")
+        return c.value if c else None
+
+    def _authed(self) -> bool:
+        t = self._token()
+        if t and SESSIONS.get(t, 0) > time.time():
+            return True
+        SESSIONS.pop(t, None)
+        return False
+
     def do_GET(self):
-        if self.path.startswith("/api/terra"):
-            body = json.dumps(terra()).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(body)
-        else:
+        path = self.path.split("?", 1)[0]
+        if path == "/api/terra":
+            if not self._authed():
+                self._json(401, {"error": "locked"})
+            else:
+                self._json(200, terra())
+        elif path in PUBLIC:
+            self.path = "/" + PUBLIC[path]
             super().do_GET()
+        else:
+            self.send_error(404)
+
+    def do_POST(self):
+        path = self.path.split("?", 1)[0]
+        if path == "/api/unlock":
+            try:
+                n = min(int(self.headers.get("Content-Length") or 0), 4096)
+                code = str(json.loads(self.rfile.read(n) or b"{}").get("code", ""))
+            except (ValueError, AttributeError):
+                code = ""
+            status, body, tok = unlock(code)
+            self._json(status, body, tok)
+        elif path == "/api/lock":
+            SESSIONS.pop(self._token(), None)
+            self._json(200, {"ok": True}, "")
+        else:
+            self.send_error(404)
 
     def log_message(self, *a):  # quiet
         pass
 
 
 if __name__ == "__main__":
+    if "--set-code" in sys.argv or not SECRET.exists():
+        set_code()
     print(f"Terra on http://127.0.0.1:{PORT}")
     ThreadingHTTPServer(("127.0.0.1", PORT), partial(Handler, directory=str(HERE))).serve_forever()

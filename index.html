@@ -285,6 +285,49 @@ footer button:hover{color:var(--cyan)}
 #help dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0;font-size:.88rem}
 #help dt kbd{font:.74rem var(--mono);border:1px solid var(--rule-2);border-radius:3px;padding:2px 7px;color:var(--cyan)}
 
+/* ---------------------------------------------------------------- lock */
+body.locked{overflow:hidden}
+body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{visibility:hidden}
+#lock{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(55% 45% at 50% 38%,rgba(69,227,255,.10),transparent 70%),rgba(5,8,15,.55);
+  transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
+#lock[hidden]{display:none}
+#lock.open{opacity:0;transform:scale(1.06);pointer-events:none}
+.lock-box{width:min(330px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.lock-avatar{position:relative;width:116px;height:116px;margin-bottom:16px}
+.lock-ring{position:absolute;inset:-11px;border:1px dashed rgba(69,227,255,.55);border-radius:50%;animation:spin 16s linear infinite}
+.lock-face{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:1px solid var(--rule-2);
+  box-shadow:0 0 0 5px rgba(69,227,255,.07),0 0 46px -4px rgba(69,227,255,.55)}
+.lock-face img{width:100%;height:100%;object-fit:cover;object-position:52% 20%}
+.lock-face .scan{animation-duration:2.6s}
+.lock-box .code{margin:0}
+.lock-box h2{font:700 1.55rem var(--display);letter-spacing:.12em;margin:2px 0 0}
+#lockMsg{font-size:.9rem;color:var(--dim);min-height:2.8em;margin:4px 0 0;max-width:30ch}
+.slotwrap{position:relative;margin:10px 0 4px}
+.slots{display:flex;gap:9px;justify-content:center}
+.slot{width:30px;height:42px;border:1px solid var(--rule-2);border-radius:3px;background:var(--hull);
+  display:grid;place-items:center;transition:border-color .2s}
+.slot.cur{border-color:var(--cyan);box-shadow:0 0 12px -3px var(--cyan)}
+.slot.f::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pop .18s}
+@keyframes pop{from{transform:scale(0)}}
+.slots.bad .slot{border-color:var(--bad)} .slots.bad .slot.f::after{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+.slots.good .slot{border-color:var(--ok)} .slots.good .slot.f::after{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.slots.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+#code{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;cursor:text;font-size:16px}
+.slotwrap:focus-within .slot.cur{border-color:var(--cyan)}
+.pad{display:grid;grid-template-columns:repeat(3,62px);gap:12px;margin-top:16px}
+.pad button{width:62px;height:62px;border-radius:50%;border:1px solid var(--rule-2);background:rgba(10,17,32,.85);
+  font:500 1.2rem var(--mono);cursor:pointer;transition:border-color .2s,background .2s,transform .1s}
+.pad button:hover{border-color:var(--cyan);color:var(--cyan)}
+.pad button:active{transform:scale(.92);background:var(--cyan-soft)}
+.pad button[data-k="go"]{border-color:rgba(69,227,255,.5);color:var(--cyan)}
+.pad button[data-k="del"]{font-size:.95rem;color:var(--dim)}
+.lock-foot{margin-top:18px;font:.68rem var(--mono);color:var(--faint)}
+#lockBtn{background:none;border:1px solid var(--rule-2);border-radius:99px;padding:5px 11px;cursor:pointer;
+  font:500 .64rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#lockBtn:hover{border-color:var(--cyan);color:var(--cyan)}
+
 @media (min-width:981px){#goldTiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:980px){
   .hero{grid-template-columns:1fr}
@@ -310,6 +353,30 @@ footer button:hover{color:var(--cyan)}
 <canvas id="rain" aria-hidden="true"></canvas>
 <div class="glow" aria-hidden="true"></div>
 
+<div id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <form class="lock-box" id="lockForm" autocomplete="off">
+    <div class="lock-avatar" aria-hidden="true">
+      <span class="lock-ring"></span>
+      <div class="lock-face"><img src="assets/terra-hunter-01.webp" alt=""><div class="scan"></div></div>
+    </div>
+    <span class="code">RESTRICTED · TERRA COMMAND</span>
+    <h2 id="lockTitle">TERRA HUNTER 01</h2>
+    <p id="lockMsg" aria-live="polite">Enter the access code to open the deck.</p>
+    <div class="slotwrap">
+      <div class="slots" id="slotRow" aria-hidden="true"></div>
+      <input id="code" type="password" autocomplete="current-password" aria-label="Access code" maxlength="64" spellcheck="false">
+    </div>
+    <div class="pad" id="pad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="del" aria-label="Delete last character">⌫</button><button type="button" data-k="0">0</button>
+      <button type="submit" data-k="go" aria-label="Unlock">↵</button>
+    </div>
+    <p class="lock-foot">Type or tap the code · Enter to unlock</p>
+  </form>
+</div>
+
 <header class="bar">
   <a class="mark" href="#top">TERRA<span>COMMAND</span></a>
   <nav id="nav" aria-label="Systems">
@@ -321,6 +388,7 @@ footer button:hover{color:var(--cyan)}
     <a href="#feed"><kbd>6</kbd>Activity</a>
   </nav>
   <div class="bar-r">
+    <button id="lockBtn" class="live-only" type="button" title="Lock the deck (L)">Lock</button>
     <span id="mode" class="badge"><span class="dot"></span><span>Linking</span></span>
     <button id="refresh" type="button" aria-label="Refresh now (R)" title="Refresh now (R)">
       <svg viewBox="0 0 22 22" aria-hidden="true"><circle class="track" cx="11" cy="11" r="9"/><circle class="prog" cx="11" cy="11" r="9"/></svg>
@@ -486,6 +554,7 @@ footer button:hover{color:var(--cyan)}
       <dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Jump to a system</dd>
       <dt><kbd>R</kbd></dt><dd>Rescan every system now</dd>
       <dt><kbd>T</kbd></dt><dd>Back to the top</dd>
+      <dt><kbd>L</kbd></dt><dd>Lock the deck</dd>
       <dt><kbd>?</kbd></dt><dd>Show or hide this list</dd>
       <dt><kbd>Esc</kbd></dt><dd>Close</dd>
     </dl>
@@ -872,13 +941,14 @@ async function fetchJson(url, ms = 9000) {
 async function load() {
   const ring = $("refresh").querySelector(".prog");
   ring.classList.remove("run");
-  try {
-    if (demo) throw new Error("demo");
-    D = await fetchJson("api/terra");
-  } catch {
-    demo = true;
-    D = D || await fetchJson("demo.json").catch(() => ({}));
+  if (!demo) {
+    try { D = await fetchJson("api/terra"); }
+    catch (e) {
+      if (e.message === "401") { showLock(); return null; }   // live server, no session
+      demo = true;                                              // no server at all: GitHub Pages
+    }
   }
+  if (demo) D = D || await fetchJson("demo.json").catch(() => ({}));
   const st = render();
   first = false;
   if (!demo) { void ring.offsetWidth; ring.classList.add("run"); }
@@ -886,11 +956,75 @@ async function load() {
 }
 
 /* -------------------------------------------------------------- start */
-async function start() {
-  await load();
+function arm() {
   $("tilt").classList.add("armed");
   scramble($("plateName"), "TERRA HUNTER 01");
 }
+async function start() { if (await load()) arm(); }
+
+/* --------------------------------------------------------------- lock */
+const lockEl = $("lock"), codeIn = $("code");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function drawSlots() {
+  const n = codeIn.value.length, k = Math.max(6, Math.min(14, n + 1));
+  $("slotRow").innerHTML = Array.from({length: k}, (_, i) =>
+    `<span class="slot${i < n ? " f" : ""}${i === Math.min(n, k - 1) ? " cur" : ""}"></span>`).join("");
+}
+function showLock(msg) {
+  document.body.classList.add("locked");
+  lockEl.hidden = false; lockEl.classList.remove("open");
+  $("slotRow").className = "slots";
+  $("lockMsg").textContent = msg || "Enter the access code to open the deck.";
+  codeIn.value = ""; drawSlots();
+  setTimeout(() => codeIn.focus(), 60);
+}
+async function lockNow(msg) {
+  await fetch("api/lock", {method: "POST"}).catch(() => {});
+  D = null;
+  showLock(msg || "Deck locked.");
+}
+async function submitCode() {
+  const code = codeIn.value;
+  if (!code) { codeIn.focus(); return; }
+  let r, body = {};
+  try {
+    r = await fetch("api/unlock", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({code})});
+    body = await r.json();
+  } catch { $("lockMsg").textContent = "Can't reach the Terra server. Is start_terra running?"; return; }
+  const row = $("slotRow");
+  if (r.ok) {
+    row.className = "slots good"; $("lockMsg").textContent = "Access granted.";
+    codeIn.value = "";
+    await sleep(REDUCED ? 0 : 420);
+    lockEl.classList.add("open");
+    document.body.classList.remove("locked");
+    setTimeout(() => { lockEl.hidden = true; }, REDUCED ? 0 : 600);
+    first = true;
+    if (await load()) arm();
+    poke();
+    return;
+  }
+  row.className = "slots bad shake";
+  $("lockMsg").textContent = body.error === "locked"
+    ? `Too many wrong tries. Wait ${body.wait_s} seconds.`
+    : `Wrong code. ${body.left} ${body.left === 1 ? "try" : "tries"} left before a 60-second lockout.`;
+  setTimeout(() => { row.className = "slots"; codeIn.value = ""; drawSlots(); codeIn.focus(); }, 650);
+}
+codeIn.addEventListener("input", drawSlots);
+$("lockForm").addEventListener("submit", e => { e.preventDefault(); submitCode(); });
+$("pad").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.k === "go") return;
+  codeIn.value = b.dataset.k === "del" ? codeIn.value.slice(0, -1) : codeIn.value + b.dataset.k;
+  drawSlots(); codeIn.focus();
+});
+$("lockBtn").addEventListener("click", () => lockNow());
+// relock after 10 idle minutes - the server's session would outlive a walk-away
+let idleT;
+function poke() {
+  clearTimeout(idleT);
+  if (!demo && lockEl.hidden) idleT = setTimeout(() => lockNow("Locked after 10 idle minutes."), 10 * 60 * 1000);
+}
+["pointermove", "keydown", "scroll", "touchstart"].forEach(ev => addEventListener(ev, poke, {passive: true}));
 
 /* --------------------------------------------------------- background */
 function rain() {
@@ -928,6 +1062,7 @@ if (!REDUCED) {
   dossier.addEventListener("pointerenter", () => scramble($("plateName"), "TERRA HUNTER 01"));
 }
 function rescan() {
+  if (!lockEl.hidden) return;
   dossier.classList.remove("ping"); void dossier.offsetWidth; dossier.classList.add("ping");
   setTimeout(() => dossier.classList.remove("ping"), 1900);
   scramble($("plateName"), "TERRA HUNTER 01");
@@ -963,9 +1098,10 @@ $("helpBtn").addEventListener("click", () => toggleHelp(true));
 help.addEventListener("click", e => { if (e.target === help) toggleHelp(false); });
 const KEYS = {"1": "midas", "2": "trend", "3": "stocks", "4": "gold", "5": "lab", "6": "feed"};
 addEventListener("keydown", e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (!lockEl.hidden || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (KEYS[e.key]) jump(KEYS[e.key]);
   else if (e.key === "r" || e.key === "R") rescan();
+  else if ((e.key === "l" || e.key === "L") && !demo) lockNow();
   else if (e.key === "t" || e.key === "T") scrollTo({top: 0, behavior: REDUCED ? "auto" : "smooth"});
   else if (e.key === "?") toggleHelp();
   else if (e.key === "Escape") toggleHelp(false);
@@ -989,7 +1125,7 @@ setInterval(() => {
 }, 1000);
 addEventListener("resize", () => { if (D) { drawEq(); renderUnits(status(D)); } });
 document.documentElement.style.setProperty("--every", EVERY / 1000 + "s");
-setInterval(() => { if (!demo && !document.hidden) load(); }, EVERY);
+setInterval(() => { if (!demo && !document.hidden && lockEl.hidden) load(); }, EVERY);
 
 rain();
 start();

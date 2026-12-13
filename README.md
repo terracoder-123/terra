@@ -23,6 +23,8 @@ Add `?demo` to the local URL to preview the public version.
 start_terra.bat        (or: python server.py)
 ```
 
+**Access code.** On first start the console asks you to choose a code (4+ characters, typed twice). Only a salted PBKDF2 hash is stored, in `terra.secret.json`, which git ignores. Change it any time with `python server.py --set-code`. The live data endpoint answers only to an unlocked session. Five wrong tries block entry for 60 seconds, and the deck relocks after 10 idle minutes or when you press `L`. The public demo has no lock because it holds no real data.
+
 Python 3.10+, standard library only. MIDAS must be running on :8080 and GOLDBRAIN's console on :5000. If one is down, its card says so.
 
 All trading shown is simulated. Nothing here is financial advice.
