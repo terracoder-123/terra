@@ -341,6 +341,12 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
 .pad button:active{transform:scale(.92);background:var(--cyan-soft)}
 .pad button[data-k="go"]{border-color:rgba(69,227,255,.5);color:var(--cyan)}
 .pad button[data-k="del"]{font-size:.95rem;color:var(--dim)}
+.lock-go{width:100%;max-width:320px;margin-top:14px;padding:13px 0;border:0;border-radius:3px;cursor:pointer;
+  font:700 .84rem var(--display);letter-spacing:.3em;color:var(--void);background:var(--cyan);
+  box-shadow:0 0 18px -4px var(--cyan);transition:box-shadow .2s,transform .1s,filter .2s}
+.lock-go:hover{filter:brightness(1.12);box-shadow:0 0 28px -2px var(--cyan)}
+.lock-go:active{transform:scale(.98)}
+.lock-go:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 .lock-foot{margin-top:18px;font:.68rem var(--mono);color:var(--faint)}
 #lockBtn{background:none;border:1px solid var(--rule-2);border-radius:99px;padding:5px 11px;cursor:pointer;
   font:500 .64rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
@@ -384,6 +390,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
       <div class="slots" id="slotRow" aria-hidden="true"></div>
       <input id="code" type="password" autocomplete="current-password" aria-label="Access code" maxlength="64" spellcheck="false">
     </div>
+    <button type="submit" class="lock-go">LOG IN</button>
     <div class="pad" id="pad">
       <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
       <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
@@ -391,7 +398,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
       <button type="button" data-k="del" aria-label="Delete last character">⌫</button><button type="button" data-k="0">0</button>
       <button type="submit" data-k="go" aria-label="Unlock">↵</button>
     </div>
-    <p class="lock-foot" id="lockFoot">Any length · type or tap · Enter to unlock</p>
+    <p class="lock-foot" id="lockFoot">Type or tap your code · press Enter or Log in</p>
     <a class="lock-demo" href="?demo">View the demo instead →</a>
   </form>
 </div>
@@ -1148,8 +1155,8 @@ function showLock(msg) {
     ? `Enter your GitHub passphrase (the second code you chose). Latest snapshot: ${ageText(snapAge())} old.`
     : "Enter your laptop access code to open the deck.");
   codeIn.value = ""; drawSlots();
-  $("lockFoot").textContent = cloud ? "Type the passphrase on your keyboard · Enter to unlock"
-                                    : "Any length · type or tap · Enter to unlock";
+  $("lockFoot").textContent = cloud ? "Type your passphrase · press Enter or Log in"
+                                    : "Type or tap your code · press Enter or Log in";
   $("pad").hidden = cloud;      // a passphrase has letters: the number pad only gets in the way
   setTimeout(() => codeIn.focus(), 60);
 }
