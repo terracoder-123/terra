@@ -263,6 +263,21 @@ td.m{font-family:var(--mono);font-size:.8rem}
 .site a{font:.74rem var(--mono);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .site .ms{margin-left:auto;font:.74rem var(--mono);color:var(--dim);text-align:right}
 
+/* quant */
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:8px 0;
+  border-bottom:1px solid var(--rule);font:.8rem var(--mono)}
+.mrow:last-child{border-bottom:0}
+.mrow b{font:600 .88rem var(--body);display:block}
+.mrow small{color:var(--faint);font-size:.68rem}
+.vrow{display:grid;grid-template-columns:70px auto minmax(0,1fr);gap:10px;align-items:center;padding:7px 0;
+  border-bottom:1px solid var(--rule);font:.76rem var(--mono)}
+.vrow:last-child{border-bottom:0}
+.vrow span:last-child{color:var(--dim)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font:.68rem var(--mono);color:var(--dim)}
+.legend i{display:inline-block;width:10px;height:2px;margin-right:6px;vertical-align:middle}
+#quantRows td.held{color:var(--cyan)}
+tr.top td:first-child{color:var(--cyan)}
+
 /* feed */
 .feed{display:flex;flex-direction:column}
 .ev{display:grid;grid-template-columns:86px 92px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 4px;
@@ -387,9 +402,10 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
     <a href="#midas"><kbd>1</kbd>Midas</a>
     <a href="#trend"><kbd>2</kbd>Trend</a>
     <a href="#stocks"><kbd>3</kbd>Stocks</a>
-    <a href="#gold"><kbd>4</kbd>Goldbrain</a>
-    <a href="#lab"><kbd>5</kbd>Skills Lab</a>
-    <a href="#feed"><kbd>6</kbd>Activity</a>
+    <a href="#quant"><kbd>4</kbd>Quant</a>
+    <a href="#gold"><kbd>5</kbd>Goldbrain</a>
+    <a href="#lab"><kbd>6</kbd>Skills Lab</a>
+    <a href="#feed"><kbd>7</kbd>Activity</a>
   </nav>
   <div class="bar-r">
     <button id="lockBtn" class="live-only" type="button" title="Lock the deck (L)">Lock</button>
@@ -511,6 +527,34 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
     </div>
   </section>
 
+  <section class="bay" id="quant">
+    <div class="bay-head reveal">
+      <div><span class="code">SYS-02B · FACTOR MODEL</span><h2>Quant book</h2></div>
+      <span id="quantChip"></span>
+      <p>Each month it ranks the screened stocks on momentum (12-month return, skipping the latest month) against volatility (60 days), and holds the top six at equal weight. On paper, it runs alongside an equal-weight book of every stock and the QQQ index so you can see whether the ranking earns its keep.</p>
+    </div>
+    <div class="kpis reveal" id="quantKpis"></div>
+    <div class="grid2">
+      <div class="panel reveal">
+        <h3>Factor leaderboard <span id="quantN"></span></h3>
+        <div class="tbl"><table><thead><tr>
+          <th data-q="rank" class="r" data-dir="asc">#</th><th data-q="symbol">Ticker</th><th data-q="score" class="r">Score</th>
+          <th data-q="mom" class="r">Mom</th><th data-q="vol" class="r">Vol</th><th data-q="r1m" class="r">1M</th>
+          <th data-q="r12m" class="r">12M</th><th data-q="sharpe" class="r">Sharpe</th><th data-q="beta" class="r">Beta</th>
+          <th data-q="maxdd" class="r">Max DD</th><th data-q="held">Book</th>
+        </tr></thead><tbody id="quantRows"></tbody></table></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div class="panel reveal"><h3>Market <span id="mktAge"></span></h3><div id="mkt"></div></div>
+        <div class="panel reveal"><h3>Rule vs controls <span>since the book started</span></h3>
+          <div class="chart-wrap"><canvas id="quantChart" style="height:150px;cursor:default" role="img" aria-label="Quant book against equal-weight and QQQ"></canvas></div>
+          <div class="legend"><span><i style="background:var(--cyan)"></i>Rule</span><span><i style="background:var(--violet)"></i>Equal-weight</span><span><i style="background:var(--faint)"></i>QQQ</span></div>
+        </div>
+        <div class="panel reveal"><h3>Backtest verdict <span>pre-registered, 2008–2026</span></h3><div id="quantVerdict"></div></div>
+      </div>
+    </div>
+  </section>
+
   <section class="bay" id="gold">
     <div class="bay-head reveal">
       <div><span class="code">SYS-03 · XAU/USD · MT5</span><h2>GOLDBRAIN</h2></div>
@@ -555,7 +599,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
   <div class="panel">
     <h3 id="helpTitle">Keyboard shortcuts</h3>
     <dl>
-      <dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Jump to a system</dd>
+      <dt><kbd>1</kbd>–<kbd>7</kbd></dt><dd>Jump to a system</dd>
       <dt><kbd>R</kbd></dt><dd>Rescan every system now</dd>
       <dt><kbd>T</kbd></dt><dd>Back to the top</dd>
       <dt><kbd>L</kbd></dt><dd>Lock the deck</dd>
@@ -879,6 +923,91 @@ function renderStocks(st) {
      <span class="v">${num(t.price, 2)}</span></div>`).join("") || `<p class="empty">No stock trades yet.</p>`;
 }
 
+const quantUI = {k: "rank", dir: 1};
+function nextRebalance() {
+  const d = new Date(); const n = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+  while (n.getDay() === 0 || n.getDay() === 6) n.setDate(n.getDate() + 1);
+  return n.toLocaleDateString(undefined, {day: "numeric", month: "short"});
+}
+function drawLines(cv, hist) {
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w) return;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  if (hist.length < 2) {
+    g.fillStyle = css("--faint"); g.font = "11px " + css("--mono");
+    g.fillText("The lines start after the next trading day.", 4, h / 2); return;
+  }
+  const all = hist.flatMap(r => r.slice(1).filter(v => v)), lo = Math.min(...all), hi = Math.max(...all);
+  const X = i => 4 + i / (hist.length - 1) * (w - 8), Y = v => 6 + (1 - (v - lo) / ((hi - lo) || 1)) * (h - 12);
+  [[3, css("--faint")], [2, css("--violet")], [1, css("--cyan")]].forEach(([k, col]) => {
+    g.beginPath(); hist.forEach((r, i) => r[k] && (i ? g.lineTo(X(i), Y(r[k])) : g.moveTo(X(i), Y(r[k]))));
+    g.strokeStyle = col; g.lineWidth = k === 1 ? 2 : 1.3; g.stroke();
+  });
+}
+function renderQuant() {
+  const q = (D.midas || {}).quant || {}, b = (q.books || {}).NASDAQ, v = q.verdict || {};
+  if (!b) {
+    $("quantChip").innerHTML = chip(["idle", q.enabled === false ? "disabled" : "not running yet"]);
+    $("quantRows").innerHTML = `<tr><td colspan="11" class="empty">No quant data yet.</td></tr>`;
+    return;
+  }
+  $("quantChip").innerHTML = chip(v.pass && v.pass.NASDAQ ? ["ok", "NASDAQ · test passed · paper"] : ["warn", "paper"]);
+  const pc = x => x == null ? "—" : `<span class="${cls(x)}">${sign(x)}%</span>`;
+  const kp = [
+    ["Book value", b.equity || 0, x => "$" + num(x, 0), `${b.k} stocks · USD`],
+    ["Rule", b.pnl_pct ?? 0, pc, "since " + String(b.started || "").slice(0, 10)],
+    ["Equal-weight", b.ew_pnl_pct ?? 0, pc, "all screened stocks"],
+    ["QQQ", b.bench_pnl_pct ?? 0, pc, "index buy-and-hold"],
+    ["Edge", (b.pnl_pct || 0) - (b.ew_pnl_pct || 0), x => `<span class="${cls(x)}">${sign(x)} pts</span>`, "rule minus equal-weight"],
+    ["Next rebalance", 0, () => nextRebalance(), "first trading day"],
+  ];
+  const box = $("quantKpis");
+  if (!box.children.length) box.innerHTML = kp.map(() => `<div class="kpi"><small></small><b></b><em></em></div>`).join("");
+  kp.forEach(([label, val, fmt, sub], i) => {
+    const c = box.children[i];
+    c.querySelector("small").textContent = label; c.querySelector("em").textContent = sub;
+    countTo(c.querySelector("b"), val, fmt);
+  });
+  let rows = (q.analytics || []).filter(r => r.exchange === "NASDAQ");
+  const val = r => r[quantUI.k] == null ? (quantUI.dir > 0 ? Infinity : -Infinity)
+                 : quantUI.k === "symbol" ? r.symbol : quantUI.k === "held" ? +r.held : r[quantUI.k];
+  rows.sort((a, c) => { const x = val(a), y = val(c); return (x > y ? 1 : x < y ? -1 : 0) * quantUI.dir; });
+  $("quantN").textContent = `${rows.length} stocks · top ${b.k} held`;
+  const n = (x, d = 1, suf = "") => x == null ? "—" : num(x, d) + suf;
+  $("quantRows").innerHTML = rows.map(r => `<tr class="${r.rank && r.rank <= b.k ? "top" : ""}">
+    <td class="r m">${r.rank ?? "—"}</td><td class="t">${esc(r.symbol)}</td>
+    <td class="r m ${cls(r.score)}">${r.score == null ? "—" : sign(r.score)}</td>
+    <td class="r m ${cls(r.mom)}">${r.mom == null ? "—" : sign(r.mom, 1) + "%"}</td>
+    <td class="r m">${n(r.vol, 1, "%")}</td>
+    <td class="r m ${cls(r.r1m)}">${r.r1m == null ? "—" : sign(r.r1m, 1) + "%"}</td>
+    <td class="r m ${cls(r.r12m)}">${r.r12m == null ? "—" : sign(r.r12m, 1) + "%"}</td>
+    <td class="r m">${n(r.sharpe, 2)}</td><td class="r m">${n(r.beta, 2)}</td>
+    <td class="r m down">${n(r.maxdd, 1, "%")}</td>
+    <td>${r.held ? `<span class="pill in">${n(r.weight, 1, "%")}</span>` : ""}</td></tr>`).join("")
+    || `<tr><td colspan="11" class="empty">Waiting for the first analytics run.</td></tr>`;
+  document.querySelectorAll("#quant th[data-q]").forEach(th =>
+    th.dataset.q === quantUI.k ? th.dataset.dir = quantUI.dir > 0 ? "asc" : "desc" : th.removeAttribute("data-dir"));
+
+  $("mktAge").textContent = q.updated ? "updated " + ago(q.updated * 1000) : "";
+  $("mkt").innerHTML = Object.entries(q.market || {}).map(([t, m]) => `<div class="mrow">
+    <span><b>${esc(m.name)}</b><small>${esc(t)} · vol ${n(m.vol20, 0, "%")}</small></span>
+    <span>${num(m.price, 2)}</span><span class="${cls(m.d1)}">${sign(m.d1 || 0)}%</span>
+    <span class="pill ${m.above_sma200 ? "yes" : "no"}" title="1 month ${sign(m.m1 || 0)}%">${m.above_sma200 ? "above" : "below"} 200d</span></div>`).join("")
+    || `<p class="empty">No market data yet.</p>`;
+  $("quantVerdict").innerHTML = ["NASDAQ", "ASX"].filter(ex => v[ex]).map(ex => {
+    const x = v[ex];
+    return `<div class="vrow"><span class="pill ${x.pass ? "yes" : "no"}">${x.pass ? "PASS" : "FAIL"}</span>
+      <span>${ex}</span><span>Sharpe ${num(x.rule.full.sharpe, 2)} vs ${num(x.ew.full.sharpe, 2)} equal-weight ·
+      beat ${num(x.random.rule_percentile, 0)}% of random portfolios · ${x.pass ? "traded" : "not traded"}</span></div>`;
+  }).join("") || `<p class="empty">No verdict recorded.</p>`;
+  drawLines($("quantChart"), b.hist || []);
+}
+document.querySelectorAll("#quant th[data-q]").forEach(th => th.addEventListener("click", () => {
+  quantUI.dir = quantUI.k === th.dataset.q ? -quantUI.dir : (th.dataset.q === "rank" || th.dataset.q === "symbol" ? 1 : -1);
+  quantUI.k = th.dataset.q; renderQuant();
+}));
+
 function renderGold(st) {
   const g = D.gold || {}, h = g.health || {}, lt = g.last_trade || {};
   $("goldChip").innerHTML = chip(st.gold);
@@ -919,6 +1048,10 @@ function renderFeed() {
   ((m.stocks || {}).trades || []).forEach(t => (runs[t.ts.slice(0, 16) + t.side] ??= {ts: t.ts, side: t.side, syms: []}).syms.push(t.symbol.replace(".AX", "")));
   Object.values(runs).forEach(r => ev.push({t: localTs(r.ts), sys: "STOCKS", c: "stk",
     txt: `${r.side} ${r.syms.length > 1 ? r.syms.length + " stocks: " : ""}${r.syms.join(", ")}`, val: ""}));
+  const qr = {};
+  (((m.quant || {}).trades) || []).forEach(t => (qr[t.ts.slice(0, 16) + t.side] ??= {ts: t.ts, side: t.side, syms: []}).syms.push(t.symbol));
+  Object.values(qr).forEach(r => ev.push({t: localTs(r.ts), sys: "QUANT", c: "stk",
+    txt: `${r.side} ${r.syms.length > 1 ? r.syms.length + " stocks: " : ""}${r.syms.join(", ")}`, val: ""}));
   const lt = (D.gold || {}).last_trade;
   if (lt && lt.ago_s != null) ev.push({t: nowMs() - lt.ago_s * 1000, sys: "GOLDBRAIN", c: "gold", txt: `${lt.side} · ${lt.strategy}`, val: ""});
   const c = (D.lab || {}).commit || {};
@@ -953,7 +1086,7 @@ function render() {
   const st = status(D);
   document.body.classList.toggle("demo", demo);
   document.body.classList.toggle("cloud", cloud);
-  renderHead(st); renderUnits(st); renderMidas(st); renderTrend(); renderStocks(st);
+  renderHead(st); renderUnits(st); renderMidas(st); renderTrend(); renderStocks(st); renderQuant();
   renderGold(st); renderLab(st); renderFeed();
   observeReveals();
   return st;
@@ -1151,7 +1284,7 @@ const help = $("help");
 const toggleHelp = on => { help.hidden = !(on ?? help.hidden); };
 $("helpBtn").addEventListener("click", () => toggleHelp(true));
 help.addEventListener("click", e => { if (e.target === help) toggleHelp(false); });
-const KEYS = {"1": "midas", "2": "trend", "3": "stocks", "4": "gold", "5": "lab", "6": "feed"};
+const KEYS = {"1": "midas", "2": "trend", "3": "stocks", "4": "quant", "5": "gold", "6": "lab", "7": "feed"};
 addEventListener("keydown", e => {
   if (!lockEl.hidden || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (KEYS[e.key]) jump(KEYS[e.key]);
@@ -1178,7 +1311,7 @@ setInterval(() => {
   const t = new Date().toLocaleTimeString(undefined, {hour12: false});
   $("clock").textContent = t; $("hudClock").textContent = "T " + t;
 }, 1000);
-addEventListener("resize", () => { if (D) { drawEq(); renderUnits(status(D)); } });
+addEventListener("resize", () => { if (D) { drawEq(); renderUnits(status(D)); renderQuant(); } });
 document.documentElement.style.setProperty("--every", EVERY / 1000 + "s");
 setInterval(() => { if (!demo && !document.hidden && lockEl.hidden) load(); }, EVERY);
 
