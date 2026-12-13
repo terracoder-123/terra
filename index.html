@@ -306,8 +306,8 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
 .lock-box h2{font:700 1.55rem var(--display);letter-spacing:.12em;margin:2px 0 0}
 #lockMsg{font-size:.9rem;color:var(--dim);min-height:2.8em;margin:4px 0 0;max-width:30ch}
 .slotwrap{position:relative;margin:10px 0 4px}
-.slots{display:flex;gap:9px;justify-content:center}
-.slot{width:30px;height:42px;border:1px solid var(--rule-2);border-radius:3px;background:var(--hull);
+.slots{display:flex;gap:6px;justify-content:center;max-width:310px;margin:0 auto}
+.slot{flex:0 1 30px;min-width:8px;height:42px;border:1px solid var(--rule-2);border-radius:3px;background:var(--hull);
   display:grid;place-items:center;transition:border-color .2s}
 .slot.cur{border-color:var(--cyan);box-shadow:0 0 12px -3px var(--cyan)}
 .slot.f::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pop .18s}
@@ -318,6 +318,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
 @keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 #code{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;cursor:text;font-size:16px}
 .slotwrap:focus-within .slot.cur{border-color:var(--cyan)}
+.pad[hidden]{display:none}
 .pad{display:grid;grid-template-columns:repeat(3,62px);gap:12px;margin-top:16px}
 .pad button{width:62px;height:62px;border-radius:50%;border:1px solid var(--rule-2);background:rgba(10,17,32,.85);
   font:500 1.2rem var(--mono);cursor:pointer;transition:border-color .2s,background .2s,transform .1s}
@@ -375,7 +376,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
       <button type="button" data-k="del" aria-label="Delete last character">⌫</button><button type="button" data-k="0">0</button>
       <button type="submit" data-k="go" aria-label="Unlock">↵</button>
     </div>
-    <p class="lock-foot">Type or tap the code · Enter to unlock</p>
+    <p class="lock-foot" id="lockFoot">Any length · type or tap · Enter to unlock</p>
     <a class="lock-demo" href="?demo">View the demo instead →</a>
   </form>
 </div>
@@ -1001,7 +1002,8 @@ async function start() { if (await load()) arm(); }
 const lockEl = $("lock"), codeIn = $("code");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function drawSlots() {
-  const n = codeIn.value.length, k = Math.max(6, Math.min(14, n + 1));
+  // one box per character typed plus the cursor: the length is yours, not the page's
+  const n = codeIn.value.length, k = Math.min(n + 1, 24);
   $("slotRow").innerHTML = Array.from({length: k}, (_, i) =>
     `<span class="slot${i < n ? " f" : ""}${i === Math.min(n, k - 1) ? " cur" : ""}"></span>`).join("");
 }
@@ -1010,9 +1012,12 @@ function showLock(msg) {
   lockEl.hidden = false; lockEl.classList.remove("open");
   $("slotRow").className = "slots";
   $("lockMsg").textContent = msg || (cloud
-    ? `Enter your passphrase to decrypt the latest snapshot (${ageText(snapAge())} old).`
-    : "Enter the access code to open the deck.");
+    ? `Enter your GitHub passphrase: the long one (12+ characters), not the laptop code. Latest snapshot: ${ageText(snapAge())} old.`
+    : "Enter your laptop access code to open the deck.");
   codeIn.value = ""; drawSlots();
+  $("lockFoot").textContent = cloud ? "Type the passphrase on your keyboard · Enter to unlock"
+                                    : "Any length · type or tap · Enter to unlock";
+  $("pad").hidden = cloud;      // a passphrase has letters: the number pad only gets in the way
   setTimeout(() => codeIn.focus(), 60);
 }
 async function lockNow(msg) {
@@ -1053,7 +1058,8 @@ async function submitCode() {
     return;
   }
   row.className = "slots bad shake";
-  $("lockMsg").textContent = body.error === "passphrase" ? "Wrong passphrase. Nothing was decrypted."
+  $("lockMsg").textContent = body.error === "passphrase"
+    ? "Wrong passphrase. Use the 12+ character one you chose second in the Terra window, not the laptop code."
     : body.error === "locked"
     ? `Too many wrong tries. Wait ${body.wait_s} seconds.`
     : `Wrong code. ${body.left} ${body.left === 1 ? "try" : "tries"} left before a 60-second lockout.`;

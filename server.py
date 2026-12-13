@@ -76,7 +76,7 @@ def _hash(code: str, salt: bytes) -> str:
 
 def set_code() -> None:
     while True:
-        a = getpass.getpass("Choose a Terra access code (4+ characters): ")
+        a = getpass.getpass("STEP 1 of 2 - LAPTOP access code, for http://127.0.0.1:7777 (4+ characters): ")
         if len(a) < 4:
             print("Too short, use at least 4 characters.")
         elif getpass.getpass("Type it again: ") != a:
@@ -89,7 +89,8 @@ def set_code() -> None:
 
 
 def set_publish_code() -> None:
-    print("\nThis passphrase unlocks your REAL numbers on the public GitHub site.")
+    print("\nSTEP 2 of 2 - GITHUB passphrase. You type THIS one on terracoder-123.github.io/terra.")
+    print("It unlocks your REAL numbers on the public GitHub site (the laptop code does not).")
     print("Anyone can download the encrypted file and guess offline, so make it long:")
     print("12+ characters, e.g. four random words. It is never stored, only a key derived from it.")
     while True:
