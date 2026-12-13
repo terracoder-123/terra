@@ -1,0 +1,1505 @@
+{
+"ts": 1797149093.9228067,
+"live": false,
+"midas": {
+"mode": "paper",
+"paused": false,
+"entries_halted": false,
+"sol_price_usd": 150.0,
+"watchlist": 250,
+"health": {
+"midas": {
+"bot": "up",
+"heartbeat_age_s": 3.0,
+"restarts_24h": 0
+}
+},
+"roi": {
+"starting_sol": 10.0,
+"equity_sol": 14.3173,
+"roi_pct": 43.17,
+"profit_usd": 647.59,
+"curve": {
+"points": [
+[
+1793693093.9228067,
+9.9947
+],
+[
+1793714693.9228067,
+9.986
+],
+[
+1793736293.9228067,
+9.9846
+],
+[
+1793757893.9228067,
+10.0807
+],
+[
+1793779493.9228067,
+10.0774
+],
+[
+1793801093.9228067,
+9.9084
+],
+[
+1793822693.9228067,
+9.9598
+],
+[
+1793844293.9228067,
+9.9398
+],
+[
+1793865893.9228067,
+9.9258
+],
+[
+1793887493.9228067,
+9.9515
+],
+[
+1793909093.9228067,
+9.9912
+],
+[
+1793930693.9228067,
+10.1427
+],
+[
+1793952293.9228067,
+10.2348
+],
+[
+1793973893.9228067,
+10.2607
+],
+[
+1793995493.9228067,
+10.1821
+],
+[
+1794017093.9228067,
+10.0703
+],
+[
+1794038693.9228067,
+10.1122
+],
+[
+1794060293.9228067,
+10.2834
+],
+[
+1794081893.9228067,
+10.3009
+],
+[
+1794103493.9228067,
+10.3001
+],
+[
+1794125093.9228067,
+10.3782
+],
+[
+1794146693.9228067,
+10.2096
+],
+[
+1794168293.9228067,
+10.1836
+],
+[
+1794189893.9228067,
+10.2558
+],
+[
+1794211493.9228067,
+10.3756
+],
+[
+1794233093.9228067,
+10.358
+],
+[
+1794254693.9228067,
+10.4173
+],
+[
+1794276293.9228067,
+10.4608
+],
+[
+1794297893.9228067,
+10.5716
+],
+[
+1794319493.9228067,
+10.443
+],
+[
+1794341093.9228067,
+10.5268
+],
+[
+1794362693.9228067,
+10.3481
+],
+[
+1794384293.9228067,
+10.0352
+],
+[
+1794405893.9228067,
+9.9741
+],
+[
+1794427493.9228067,
+9.8765
+],
+[
+1794449093.9228067,
+9.9922
+],
+[
+1794470693.9228067,
+10.0838
+],
+[
+1794492293.9228067,
+9.9484
+],
+[
+1794513893.9228067,
+10.0615
+],
+[
+1794535493.9228067,
+9.9526
+],
+[
+1794557093.9228067,
+9.9542
+],
+[
+1794578693.9228067,
+9.931
+],
+[
+1794600293.9228067,
+9.9566
+],
+[
+1794621893.9228067,
+10.0663
+],
+[
+1794643493.9228067,
+10.1555
+],
+[
+1794665093.9228067,
+10.2104
+],
+[
+1794686693.9228067,
+10.3023
+],
+[
+1794708293.9228067,
+10.3738
+],
+[
+1794729893.9228067,
+10.3082
+],
+[
+1794751493.9228067,
+10.2318
+],
+[
+1794773093.9228067,
+10.1864
+],
+[
+1794794693.9228067,
+10.2596
+],
+[
+1794816293.9228067,
+10.2412
+],
+[
+1794837893.9228067,
+10.5405
+],
+[
+1794859493.9228067,
+10.4495
+],
+[
+1794881093.9228067,
+10.3243
+],
+[
+1794902693.9228067,
+10.4319
+],
+[
+1794924293.9228067,
+10.6224
+],
+[
+1794945893.9228067,
+10.6996
+],
+[
+1794967493.9228067,
+10.8197
+],
+[
+1794989093.9228067,
+11.0179
+],
+[
+1795010693.9228067,
+11.0187
+],
+[
+1795032293.9228067,
+10.8438
+],
+[
+1795053893.9228067,
+10.7875
+],
+[
+1795075493.9228067,
+10.9238
+],
+[
+1795097093.9228067,
+10.7477
+],
+[
+1795118693.9228067,
+10.7649
+],
+[
+1795140293.9228067,
+10.8106
+],
+[
+1795161893.9228067,
+10.7826
+],
+[
+1795183493.9228067,
+10.8892
+],
+[
+1795205093.9228067,
+10.9781
+],
+[
+1795226693.9228067,
+11.2971
+],
+[
+1795248293.9228067,
+11.3947
+],
+[
+1795269893.9228067,
+11.3251
+],
+[
+1795291493.9228067,
+11.2623
+],
+[
+1795313093.9228067,
+11.1634
+],
+[
+1795334693.9228067,
+11.3044
+],
+[
+1795356293.9228067,
+11.2411
+],
+[
+1795377893.9228067,
+11.2451
+],
+[
+1795399493.9228067,
+11.3597
+],
+[
+1795421093.9228067,
+11.2747
+],
+[
+1795442693.9228067,
+11.2485
+],
+[
+1795464293.9228067,
+11.0134
+],
+[
+1795485893.9228067,
+10.8836
+],
+[
+1795507493.9228067,
+10.8225
+],
+[
+1795529093.9228067,
+10.8895
+],
+[
+1795550693.9228067,
+11.0585
+],
+[
+1795572293.9228067,
+11.0693
+],
+[
+1795593893.9228067,
+11.1173
+],
+[
+1795615493.9228067,
+11.1531
+],
+[
+1795637093.9228067,
+11.3117
+],
+[
+1795658693.9228067,
+11.4465
+],
+[
+1795680293.9228067,
+11.4978
+],
+[
+1795701893.9228067,
+11.3721
+],
+[
+1795723493.9228067,
+11.5091
+],
+[
+1795745093.9228067,
+11.5755
+],
+[
+1795766693.9228067,
+11.7598
+],
+[
+1795788293.9228067,
+11.7697
+],
+[
+1795809893.9228067,
+12.0597
+],
+[
+1795831493.9228067,
+12.0222
+],
+[
+1795853093.9228067,
+12.2665
+],
+[
+1795874693.9228067,
+12.2981
+],
+[
+1795896293.9228067,
+12.2367
+],
+[
+1795917893.9228067,
+12.0857
+],
+[
+1795939493.9228067,
+12.0783
+],
+[
+1795961093.9228067,
+12.2991
+],
+[
+1795982693.9228067,
+12.4343
+],
+[
+1796004293.9228067,
+12.552
+],
+[
+1796025893.9228067,
+12.2092
+],
+[
+1796047493.9228067,
+12.328
+],
+[
+1796069093.9228067,
+12.4251
+],
+[
+1796090693.9228067,
+12.358
+],
+[
+1796112293.9228067,
+12.2798
+],
+[
+1796133893.9228067,
+12.2942
+],
+[
+1796155493.9228067,
+12.5634
+],
+[
+1796177093.9228067,
+12.4194
+],
+[
+1796198693.9228067,
+12.3706
+],
+[
+1796220293.9228067,
+12.5876
+],
+[
+1796241893.9228067,
+12.5353
+],
+[
+1796263493.9228067,
+12.4955
+],
+[
+1796285093.9228067,
+12.5252
+],
+[
+1796306693.9228067,
+12.3536
+],
+[
+1796328293.9228067,
+12.4011
+],
+[
+1796349893.9228067,
+12.2359
+],
+[
+1796371493.9228067,
+12.3806
+],
+[
+1796393093.9228067,
+12.3959
+],
+[
+1796414693.9228067,
+12.7505
+],
+[
+1796436293.9228067,
+12.8087
+],
+[
+1796457893.9228067,
+13.034
+],
+[
+1796479493.9228067,
+12.8458
+],
+[
+1796501093.9228067,
+12.8424
+],
+[
+1796522693.9228067,
+12.9076
+],
+[
+1796544293.9228067,
+13.1935
+],
+[
+1796565893.9228067,
+12.9432
+],
+[
+1796587493.9228067,
+13.1126
+],
+[
+1796609093.9228067,
+13.2214
+],
+[
+1796630693.9228067,
+13.4806
+],
+[
+1796652293.9228067,
+13.612
+],
+[
+1796673893.9228067,
+13.6368
+],
+[
+1796695493.9228067,
+13.5678
+],
+[
+1796717093.9228067,
+13.3809
+],
+[
+1796738693.9228067,
+13.4283
+],
+[
+1796760293.9228067,
+13.4135
+],
+[
+1796781893.9228067,
+13.7548
+],
+[
+1796803493.9228067,
+13.6705
+],
+[
+1796825093.9228067,
+13.7394
+],
+[
+1796846693.9228067,
+13.4972
+],
+[
+1796868293.9228067,
+13.4494
+],
+[
+1796889893.9228067,
+13.5077
+],
+[
+1796911493.9228067,
+13.6574
+],
+[
+1796933093.9228067,
+13.9112
+],
+[
+1796954693.9228067,
+13.9205
+],
+[
+1796976293.9228067,
+13.7505
+],
+[
+1796997893.9228067,
+13.8426
+],
+[
+1797019493.9228067,
+13.9451
+],
+[
+1797041093.9228067,
+14.0441
+],
+[
+1797062693.9228067,
+13.9429
+],
+[
+1797084293.9228067,
+14.1493
+],
+[
+1797105893.9228067,
+14.1812
+],
+[
+1797127493.9228067,
+14.3173
+]
+],
+"max_drawdown_pct": -8.4
+}
+},
+"daily": {
+"realized_pnl_sol": 0.0123
+},
+"positions": [
+{
+"symbol": "NOVA",
+"entry_sol": 0.2,
+"pnl_sol": 0.006,
+"unrealized_pct": 3.0
+}
+],
+"stats": {
+"closed": 120,
+"wins": 52,
+"losses": 68
+},
+"closed": [
+{
+"symbol": "NOVA",
+"closed": "2026-12-13 18:04:53",
+"opened": "2026-12-13 17:04:53",
+"cost_sol": 0.2,
+"pnl_sol": 0.0208,
+"roi_pct": 10.4,
+"held_min": 62,
+"exits": [
+{
+"reason": "take profit +10%"
+}
+]
+},
+{
+"symbol": "PIXEL",
+"closed": "2026-12-13 13:04:53",
+"opened": "2026-12-13 12:04:53",
+"cost_sol": 0.2,
+"pnl_sol": 0.0116,
+"roi_pct": 5.8,
+"held_min": 12,
+"exits": [
+{
+"reason": "trailing stop 10% from peak"
+}
+]
+},
+{
+"symbol": "ORBIT",
+"closed": "2026-12-13 08:04:53",
+"opened": "2026-12-13 07:04:53",
+"cost_sol": 0.2,
+"pnl_sol": 0.0124,
+"roi_pct": 6.2,
+"held_min": 175,
+"exits": [
+{
+"reason": "take profit +10%"
+}
+]
+},
+{
+"symbol": "LUMEN",
+"closed": "2026-12-13 03:04:53",
+"opened": "2026-12-13 02:04:53",
+"cost_sol": 0.2,
+"pnl_sol": 0.0074,
+"roi_pct": 3.7,
+"held_min": 58,
+"exits": [
+{
+"reason": "max hold 4h reached"
+}
+]
+},
+{
+"symbol": "KITE",
+"closed": "2026-12-12 22:04:53",
+"opened": "2026-12-12 21:04:53",
+"cost_sol": 0.2,
+"pnl_sol": 0.025,
+"roi_pct": 12.5,
+"held_min": 150,
+"exits": [
+{
+"reason": "max hold 4h reached"
+}
+]
+},
+{
+"symbol": "EMBER",
+"closed": "2026-12-12 17:04:53",
+"opened": "2026-12-12 16:04:53",
+"cost_sol": 0.2,
+"pnl_sol": 0.0272,
+"roi_pct": 13.6,
+"held_min": 125,
+"exits": [
+{
+"reason": "stop loss -5%"
+}
+]
+},
+{
+"symbol": "SPARK",
+"closed": "2026-12-12 12:04:53",
+"opened": "2026-12-12 11:04:53",
+"cost_sol": 0.2,
+"pnl_sol": 0.0084,
+"roi_pct": 4.2,
+"held_min": 52,
+"exits": [
+{
+"reason": "take profit +10%"
+}
+]
+},
+{
+"symbol": "DRIFT",
+"closed": "2026-12-12 07:04:53",
+"opened": "2026-12-12 06:04:53",
+"cost_sol": 0.2,
+"pnl_sol": -0.0218,
+"roi_pct": -10.9,
+"held_min": 28,
+"exits": [
+{
+"reason": "take profit +10%"
+}
+]
+},
+{
+"symbol": "HALO",
+"closed": "2026-12-12 02:04:53",
+"opened": "2026-12-12 01:04:53",
+"cost_sol": 0.2,
+"pnl_sol": -0.0058,
+"roi_pct": -2.9,
+"held_min": 190,
+"exits": [
+{
+"reason": "take profit +10%"
+}
+]
+},
+{
+"symbol": "QUARK",
+"closed": "2026-12-11 21:04:53",
+"opened": "2026-12-11 20:04:53",
+"cost_sol": 0.2,
+"pnl_sol": 0.0144,
+"roi_pct": 7.2,
+"held_min": 176,
+"exits": [
+{
+"reason": "take profit +10%"
+}
+]
+},
+{
+"symbol": "NOVA",
+"closed": "2026-12-11 16:04:53",
+"opened": "2026-12-11 15:04:53",
+"cost_sol": 0.2,
+"pnl_sol": 0.024,
+"roi_pct": 12.0,
+"held_min": 208,
+"exits": [
+{
+"reason": "take profit +10%"
+}
+]
+},
+{
+"symbol": "PIXEL",
+"closed": "2026-12-11 11:04:53",
+"opened": "2026-12-11 10:04:53",
+"cost_sol": 0.2,
+"pnl_sol": 0.0114,
+"roi_pct": 5.7,
+"held_min": 67,
+"exits": [
+{
+"reason": "stop loss -5%"
+}
+]
+}
+],
+"intel": {
+"regime": "neutral"
+},
+"lab": {
+"enabled": true,
+"generation": 7,
+"paths": 1840,
+"stages": {
+"explore": 44,
+"dead": 9
+},
+"confirmations": 1
+},
+"trend": {
+"enabled": true,
+"rule": "hold while close > SMA-50, else cash; sized to 40% annual volatility",
+"accounts": {
+"BTCUSDT": {
+"equity_usd": 9975.0,
+"pnl_pct": -0.25,
+"position": "IN COIN",
+"weight_pct": 62.5,
+"switches": 1,
+"signal": "HOLD"
+},
+"ETHUSDT": {
+"equity_usd": 10976.0,
+"pnl_pct": 9.76,
+"position": "CASH",
+"weight_pct": 0,
+"switches": 3,
+"signal": "CASH"
+},
+"BNBUSDT": {
+"equity_usd": 11067.0,
+"pnl_pct": 10.67,
+"position": "IN COIN",
+"weight_pct": 62.5,
+"switches": 1,
+"signal": "HOLD"
+},
+"DOGEUSDT": {
+"equity_usd": 11785.0,
+"pnl_pct": 17.85,
+"position": "CASH",
+"weight_pct": 0,
+"switches": 5,
+"signal": "CASH"
+}
+},
+"total_pnl_usd": 3803.0,
+"trades": [
+{
+"ts": "2026-12-04 19:04:53",
+"symbol": "BTCUSDT",
+"side": "BUY",
+"price": 61000,
+"fee_usd": 10,
+"equity_usd": 10100
+},
+{
+"ts": "2026-12-07 19:04:53",
+"symbol": "ETHUSDT",
+"side": "SELL",
+"price": 2400,
+"fee_usd": 10,
+"equity_usd": 10100
+},
+{
+"ts": "2026-12-11 19:04:53",
+"symbol": "DOGEUSDT",
+"side": "BUY",
+"price": 0.12,
+"fee_usd": 10,
+"equity_usd": 10100
+}
+]
+},
+"stocks": {
+"enabled": true,
+"rule": "hold while close > SMA-200, else cash",
+"accounts": {
+"AAPL": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 265.12,
+"equity": 10875.0,
+"pnl_pct": 8.75,
+"hold_pnl_pct": 6.2,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 1,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"MSFT": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 64.52,
+"equity": 8969.0,
+"pnl_pct": -10.31,
+"hold_pnl_pct": -11.9,
+"position": "CASH",
+"signal": "CASH",
+"switches": 0,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"NVDA": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 166.35,
+"equity": 11910.0,
+"pnl_pct": 19.1,
+"hold_pnl_pct": 20.93,
+"position": "CASH",
+"signal": "CASH",
+"switches": 3,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"GOOGL": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 164.88,
+"equity": 8731.0,
+"pnl_pct": -12.69,
+"hold_pnl_pct": -12.89,
+"position": "CASH",
+"signal": "CASH",
+"switches": 0,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"AMZN": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 420.41,
+"equity": 10853.0,
+"pnl_pct": 8.53,
+"hold_pnl_pct": 9.25,
+"position": "CASH",
+"signal": "CASH",
+"switches": 3,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"META": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 602.45,
+"equity": 9364.0,
+"pnl_pct": -6.36,
+"hold_pnl_pct": -1.27,
+"position": "CASH",
+"signal": "CASH",
+"switches": 3,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"AVGO": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 529.68,
+"equity": 10836.0,
+"pnl_pct": 8.36,
+"hold_pnl_pct": 6.78,
+"position": "CASH",
+"signal": "CASH",
+"switches": 0,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"TSLA": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 462.51,
+"equity": 10144.0,
+"pnl_pct": 1.44,
+"hold_pnl_pct": 2.97,
+"position": "CASH",
+"signal": "CASH",
+"switches": 1,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"COST": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 80.3,
+"equity": 11267.0,
+"pnl_pct": 12.67,
+"hold_pnl_pct": 11.92,
+"position": "CASH",
+"signal": "CASH",
+"switches": 0,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"AMD": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 803.45,
+"equity": 9789.0,
+"pnl_pct": -2.11,
+"hold_pnl_pct": 0.35,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 1,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"ADBE": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 533.63,
+"equity": 9095.0,
+"pnl_pct": -9.05,
+"hold_pnl_pct": -6.22,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 2,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"QCOM": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 368.29,
+"equity": 11067.0,
+"pnl_pct": 10.67,
+"hold_pnl_pct": 6.6,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 2,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"TXN": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 423.29,
+"equity": 10168.0,
+"pnl_pct": 1.68,
+"hold_pnl_pct": -2.4,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 0,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"INTU": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 327.13,
+"equity": 9243.0,
+"pnl_pct": -7.57,
+"hold_pnl_pct": -6.24,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 0,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"AMAT": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 639.12,
+"equity": 10059.0,
+"pnl_pct": 0.59,
+"hold_pnl_pct": -0.2,
+"position": "CASH",
+"signal": "CASH",
+"switches": 0,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"ISRG": {
+"exchange": "NASDAQ",
+"currency": "USD",
+"price": 111.16,
+"equity": 9416.0,
+"pnl_pct": -5.84,
+"hold_pnl_pct": -2.02,
+"position": "CASH",
+"signal": "CASH",
+"switches": 1,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"BHP.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 156.79,
+"equity": 10725.0,
+"pnl_pct": 7.25,
+"hold_pnl_pct": 1.48,
+"position": "CASH",
+"signal": "CASH",
+"switches": 2,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"RIO.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 578.13,
+"equity": 8952.0,
+"pnl_pct": -10.48,
+"hold_pnl_pct": -7.06,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 2,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"FMG.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 101.22,
+"equity": 8564.0,
+"pnl_pct": -14.36,
+"hold_pnl_pct": -14.33,
+"position": "CASH",
+"signal": "CASH",
+"switches": 3,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"CSL.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 135.12,
+"equity": 10286.0,
+"pnl_pct": 2.86,
+"hold_pnl_pct": 4.15,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 2,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"WDS.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 28.51,
+"equity": 9815.0,
+"pnl_pct": -1.85,
+"hold_pnl_pct": 2.44,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 0,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"COH.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 532.61,
+"equity": 10863.0,
+"pnl_pct": 8.63,
+"hold_pnl_pct": 11.27,
+"position": "CASH",
+"signal": "CASH",
+"switches": 1,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"RMD.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 841.12,
+"equity": 10076.0,
+"pnl_pct": 0.76,
+"hold_pnl_pct": 0.89,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 0,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"XRO.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 706.5,
+"equity": 10620.0,
+"pnl_pct": 6.2,
+"hold_pnl_pct": 4.5,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 3,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"WTC.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 163.0,
+"equity": 9560.0,
+"pnl_pct": -4.4,
+"hold_pnl_pct": 2.94,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 1,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"PME.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 839.12,
+"equity": 11617.0,
+"pnl_pct": 16.17,
+"hold_pnl_pct": 15.91,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 1,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"NST.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 54.08,
+"equity": 11314.0,
+"pnl_pct": 13.14,
+"hold_pnl_pct": 9.72,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 3,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"EVN.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 742.07,
+"equity": 11446.0,
+"pnl_pct": 14.46,
+"hold_pnl_pct": 8.58,
+"position": "IN STOCK",
+"signal": "HOLD",
+"switches": 1,
+"shariah": true,
+"shariah_why": "demo screen \u00b7 debt 8% \u00b7 cash 4%"
+},
+"CBA.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 308.87,
+"equity": 10000.0,
+"pnl_pct": 0.0,
+"hold_pnl_pct": 0.0,
+"position": "CASH",
+"signal": "CASH",
+"switches": 0,
+"shariah": false,
+"shariah_why": "business: Banks - Diversified"
+},
+"ALL.AX": {
+"exchange": "ASX",
+"currency": "AUD",
+"price": 870.86,
+"equity": 10000.0,
+"pnl_pct": 0.0,
+"hold_pnl_pct": 0.0,
+"position": "CASH",
+"signal": "CASH",
+"switches": 2,
+"shariah": false,
+"shariah_why": "business: Gambling"
+}
+},
+"totals": {
+"NASDAQ": {
+"equity": 161786.0,
+"hold": 162186.0,
+"capital": 160000,
+"in": 6
+},
+"ASX": {
+"equity": 143838.0,
+"hold": 144049.0,
+"capital": 140000,
+"in": 9
+}
+},
+"trades": [
+{
+"ts": "2026-12-09 13:26:40",
+"symbol": "WDS.AX",
+"side": "BUY",
+"price": 28.51,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-09 23:41:28",
+"symbol": "XRO.AX",
+"side": "BUY",
+"price": 706.5,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-10 05:46:13",
+"symbol": "AMD",
+"side": "BUY",
+"price": 803.45,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-10 16:28:34",
+"symbol": "RIO.AX",
+"side": "BUY",
+"price": 578.13,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-10 23:29:36",
+"symbol": "QCOM",
+"side": "BUY",
+"price": 368.29,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-11 06:02:12",
+"symbol": "WTC.AX",
+"side": "BUY",
+"price": 163.0,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-11 13:58:18",
+"symbol": "RMD.AX",
+"side": "BUY",
+"price": 841.12,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-12 03:13:30",
+"symbol": "PME.AX",
+"side": "BUY",
+"price": 839.12,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-12 04:06:17",
+"symbol": "ADBE",
+"side": "BUY",
+"price": 533.63,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-12 06:30:18",
+"symbol": "INTU",
+"side": "BUY",
+"price": 327.13,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-12 09:36:57",
+"symbol": "EVN.AX",
+"side": "BUY",
+"price": 742.07,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-12 09:41:14",
+"symbol": "NST.AX",
+"side": "BUY",
+"price": 54.08,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-12 18:32:58",
+"symbol": "CSL.AX",
+"side": "BUY",
+"price": 135.12,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-13 07:06:10",
+"symbol": "AAPL",
+"side": "BUY",
+"price": 265.12,
+"fee_usd": 10,
+"equity_usd": 9990
+},
+{
+"ts": "2026-12-13 07:24:44",
+"symbol": "TXN",
+"side": "BUY",
+"price": 423.29,
+"fee_usd": 10,
+"equity_usd": 9990
+}
+]
+}
+},
+"gold": {
+"engine": "running",
+"cycle_age_s": 4,
+"uptime_s": 52000,
+"account": "MT5 \u00b7 XAUUSD \u00b7 DEMO",
+"connected": true,
+"trading": true,
+"trades": 3,
+"last_trade": {
+"side": "long",
+"strategy": "breakout",
+"ago_s": 5400
+},
+"switched_off": false,
+"health": {
+"terminal": true,
+"can_trade": true,
+"backup_ok_age_h": 4.0
+}
+},
+"lab": {
+"repo": "terracoder-123/ai-skills-lab",
+"commit": {
+"hash": "a1b2c3d",
+"ts": "2026-12-01T10:00:00+11:00",
+"msg": "Demo commit"
+},
+"sites": {
+"Firebase": {
+"url": "https://ai-skills-lab-ar26.web.app",
+"code": 200,
+"ms": 240
+},
+"GitHub Pages": {
+"url": "https://terracoder-123.github.io/ai-skills-lab/",
+"code": 200,
+"ms": 410
+}
+}
+}
+}
