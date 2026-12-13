@@ -15,10 +15,18 @@ ACCESS CODE: /api/terra answers only to a session cookie issued by
 /api/unlock. The code is stored as a salted PBKDF2 hash in terra.secret.json
 (git-ignored); you choose it on first start, or again with --set-code.
 Five wrong tries lock entry for 60 seconds.
+
+ENCRYPTED SNAPSHOTS (optional, for the GitHub Pages copy): with a publish
+passphrase set (--set-publish-code), every 5 minutes the full /api/terra
+payload is sealed with AES-256-GCM (key = PBKDF2-SHA256 of the passphrase,
+600k rounds) and force-pushed as snapshot.json to the repo's `data` branch.
+Only the ciphertext leaves this machine; the page decrypts it in the browser.
 """
 from __future__ import annotations
 
+import base64
 import getpass
+import threading
 import hashlib
 import hmac
 import json
@@ -48,6 +56,12 @@ MIDAS_DROP = ("log", "shadow", "incoming", "rejected", "paperbook", "quietbook",
               "scalpbook", "majors", "prereg", "signals", "pipeline")
 _site_cache: dict = {"ts": 0, "v": {}}
 SECRET = Path(os.environ.get("TERRA_SECRET", HERE / "terra.secret.json"))
+PUBLISH_KEY = Path(os.environ.get("TERRA_PUBLISH_KEY", HERE / "terra.publish.json"))
+PUB_GIT = HERE / ".publish.git"            # bare repo: snapshots never touch the main history
+REMOTE = "https://github.com/terracoder-123/terra.git"
+PUB_BRANCH = os.environ.get("TERRA_PUB_BRANCH", "data")
+PUBLISH_EVERY_S = 300
+ITER = 600_000
 SESSION_S = 12 * 3600
 SESSIONS: dict[str, float] = {}          # token -> expiry
 FAILS = {"n": 0, "until": 0.0}
@@ -72,6 +86,63 @@ def set_code() -> None:
     salt = secrets.token_bytes(16)
     SECRET.write_text(json.dumps({"salt": salt.hex(), "hash": _hash(a, salt)}), encoding="utf-8")
     print("Access code saved.")
+
+
+def set_publish_code() -> None:
+    print("\nThis passphrase unlocks your REAL numbers on the public GitHub site.")
+    print("Anyone can download the encrypted file and guess offline, so make it long:")
+    print("12+ characters, e.g. four random words. It is never stored, only a key derived from it.")
+    while True:
+        a = getpass.getpass("Choose a publish passphrase: ")
+        if len(a) < 12:
+            print("Too short, use at least 12 characters.")
+        elif getpass.getpass("Type it again: ") != a:
+            print("Those don't match. Try again.")
+        else:
+            break
+    salt = secrets.token_bytes(16)
+    key = hashlib.pbkdf2_hmac("sha256", a.encode(), salt, ITER)
+    PUBLISH_KEY.write_text(json.dumps({"salt": salt.hex(), "iter": ITER, "key": key.hex()}), encoding="utf-8")
+    print("Publish passphrase saved. Snapshots go up every 5 minutes while Terra runs.")
+
+
+def seal(payload: dict, cfg: dict) -> bytes:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    b64 = lambda b: base64.b64encode(b).decode()
+    iv = secrets.token_bytes(12)
+    ct = AESGCM(bytes.fromhex(cfg["key"])).encrypt(iv, json.dumps(payload).encode(), None)
+    # ts stays readable so the lock screen can say how old the snapshot is
+    return json.dumps({"v": 1, "ts": payload.get("ts"), "iter": cfg["iter"],
+                       "salt": b64(bytes.fromhex(cfg["salt"])), "iv": b64(iv), "ct": b64(ct)}).encode()
+
+
+def _git(*args: str, data: bytes | None = None) -> str:
+    return subprocess.run(["git", "--git-dir", str(PUB_GIT), *args], input=data, capture_output=True,
+                          check=True, timeout=90).stdout.decode().strip()
+
+
+def publish_once(payload: dict | None = None) -> str:
+    """One orphan commit holding snapshot.json, force-pushed: the branch never
+    accumulates history, so old snapshots are not kept around in the repo."""
+    cfg = json.loads(PUBLISH_KEY.read_text(encoding="utf-8"))
+    if not PUB_GIT.exists():
+        subprocess.run(["git", "init", "--bare", "-q", str(PUB_GIT)], check=True)
+    blob = _git("hash-object", "-w", "--stdin", data=seal(payload or terra(), cfg))
+    tree = _git("mktree", data=f"100644 blob {blob}\tsnapshot.json\n".encode())
+    commit = _git("-c", "user.name=terra", "-c", "user.email=terra@localhost",
+                  "commit-tree", tree, "-m", "encrypted snapshot")
+    _git("push", "-f", "-q", REMOTE, f"{commit}:refs/heads/{PUB_BRANCH}")
+    return commit
+
+
+def publisher() -> None:
+    while True:
+        try:
+            publish_once()
+            print(time.strftime("%H:%M:%S"), "encrypted snapshot published")
+        except Exception as e:  # noqa: BLE001 - offline or auth trouble: try again next round
+            print(time.strftime("%H:%M:%S"), "publish failed:", getattr(e, "stderr", b"") or e)
+        time.sleep(PUBLISH_EVERY_S)
 
 
 def code_ok(code: str) -> bool:
@@ -208,5 +279,9 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     if "--set-code" in sys.argv or not SECRET.exists():
         set_code()
+    if "--set-publish-code" in sys.argv or (not PUBLISH_KEY.exists() and "--no-publish" not in sys.argv):
+        set_publish_code()
+    if PUBLISH_KEY.exists() and "--no-publish" not in sys.argv:
+        threading.Thread(target=publisher, daemon=True, name="publisher").start()
     print(f"Terra on http://127.0.0.1:{PORT}")
     ThreadingHTTPServer(("127.0.0.1", PORT), partial(Handler, directory=str(HERE))).serve_forever()

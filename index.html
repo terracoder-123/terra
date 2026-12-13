@@ -175,7 +175,9 @@ main{max-width:1280px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 40px;display:
 .btn{font:500 .72rem var(--mono);letter-spacing:.06em;padding:7px 12px;border:1px solid var(--rule-2);border-radius:2px;
   background:var(--hull);color:var(--text);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .btn:hover{border-color:var(--cyan);color:var(--cyan);text-decoration:none}
-.demo .live-only{display:none!important}
+.demo .live-only,.demo .local-only,.cloud .local-only{display:none!important}
+.lock-demo{display:none;margin-top:8px;font:.72rem var(--mono)}
+.cloud .lock-demo{display:inline}
 
 .panel{position:relative;background:linear-gradient(180deg,var(--hull),rgba(10,17,32,.7));border:1px solid var(--rule);
   border-radius:3px;padding:18px 20px}
@@ -374,6 +376,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
       <button type="submit" data-k="go" aria-label="Unlock">↵</button>
     </div>
     <p class="lock-foot">Type or tap the code · Enter to unlock</p>
+    <a class="lock-demo" href="?demo">View the demo instead →</a>
   </form>
 </div>
 
@@ -433,7 +436,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
     <div class="bay-head reveal">
       <div><span class="code">SYS-01 · SOLANA</span><h2>MIDAS</h2></div>
       <span id="midasChip"></span>
-      <div class="acts live-only">
+      <div class="acts local-only">
         <a class="btn" href="http://127.0.0.1:8080/" target="_blank" rel="noopener">Console ↗</a>
         <a class="btn" href="http://127.0.0.1:8080/trades" target="_blank" rel="noopener">Trade journal ↗</a>
       </div>
@@ -511,7 +514,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
     <div class="bay-head reveal">
       <div><span class="code">SYS-03 · XAU/USD · MT5</span><h2>GOLDBRAIN</h2></div>
       <span id="goldChip"></span>
-      <div class="acts live-only"><a class="btn" href="http://127.0.0.1:5000/" target="_blank" rel="noopener">Console ↗</a></div>
+      <div class="acts local-only"><a class="btn" href="http://127.0.0.1:5000/" target="_blank" rel="noopener">Console ↗</a></div>
       <p>Gold engine on an MT5 demo account. Its balance and P/L stay behind GOLDBRAIN's own login, so Terra shows its public status only.</p>
     </div>
     <div class="grid3" id="goldTiles"></div>
@@ -584,6 +587,24 @@ const chip = ([k, t]) => `<span class="chip ${k}"><span class="dot"></span>${esc
 
 // ?demo previews the public GitHub Pages version locally
 let D = null, demo = new URLSearchParams(location.search).has("demo"), first = true;
+// cloud = GitHub Pages with an encrypted snapshot (server.py --set-publish-code)
+let cloud = false, SNAP = null, KEY = null;
+const SNAP_URL = location.hostname.endsWith("github.io")
+  ? "https://raw.githubusercontent.com/terracoder-123/terra/data/snapshot.json" : "snapshot.json";
+const STALE_MIN = 20;
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pass, snap) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name: "PBKDF2", salt: b64(snap.salt), iterations: snap.iter, hash: "SHA-256"},
+    base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+}
+async function openSnap(snap, key) {
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(snap.iv)}, key, b64(snap.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const fetchSnap = () => fetchJson(SNAP_URL + "?t=" + Date.now()).then(x => x && x.ct ? x : null);
+const snapAge = () => SNAP && SNAP.ts ? (Date.now() / 1000 - SNAP.ts) / 60 : Infinity;
+const ageText = m => m < 1 ? "under a minute" : m < 90 ? Math.round(m) + " min" : m < 2880 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " days";
 
 /* ------------------------------------------------------------ status */
 function status(d) {
@@ -911,10 +932,15 @@ function renderHead(st) {
   const ok = Object.values(st).filter(s => s[0] === "ok").length;
   $("plateSys").textContent = ok + "/4";
   $("plateDot").style.color = ok === 4 ? css("--ok") : ok >= 2 ? css("--warn") : css("--bad");
-  $("plateMode").textContent = demo ? "DEMO" : "LIVE";
+  const age = snapAge(), stale = cloud && age > STALE_MIN;
+  $("plateMode").textContent = demo ? "DEMO" : cloud ? "SNAPSHOT" : "LIVE";
   const mode = $("mode");
-  mode.className = "badge " + (demo ? "demo" : "live");
-  mode.lastElementChild.textContent = demo ? "Demo data" : "Live · localhost";
+  mode.className = "badge " + (demo || stale ? "demo" : "live");
+  mode.lastElementChild.textContent = demo ? "Demo data" : cloud ? `Encrypted snapshot · ${ageText(age)} old` : "Live · localhost";
+  const ban = $("demoBanner");
+  ban.hidden = !(demo || stale);
+  ban.textContent = demo ? "Demo data. The live console runs privately on the operator's own machine and never publishes real figures."
+    : `This snapshot is ${ageText(age)} old. The laptop may be off, asleep, or not running Terra, so statuses below may be out of date.`;
   const names = {midas: "MIDAS", gold: "GOLDBRAIN", stocks: "Stock book", lab: "AI Skills Lab"};
   const issues = Object.entries(st).filter(([, s]) => s[0] !== "ok").map(([k, s]) => `<b>${names[k]}</b>: ${esc(s[1])}`);
   $("lede").innerHTML = ok === 4 ? "Every system is up and reporting. Pick one to dig in, or let the deck refresh itself."
@@ -925,7 +951,7 @@ function renderHead(st) {
 function render() {
   const st = status(D);
   document.body.classList.toggle("demo", demo);
-  $("demoBanner").hidden = !demo;
+  document.body.classList.toggle("cloud", cloud);
   renderHead(st); renderUnits(st); renderMidas(st); renderTrend(); renderStocks(st);
   renderGold(st); renderLab(st); renderFeed();
   observeReveals();
@@ -941,11 +967,20 @@ async function fetchJson(url, ms = 9000) {
 async function load() {
   const ring = $("refresh").querySelector(".prog");
   ring.classList.remove("run");
-  if (!demo) {
+  if (cloud) {
+    if (!KEY) { showLock(); return null; }
+    try {
+      const snap = await fetchSnap();
+      if (snap && snap.salt !== SNAP.salt) { KEY = null; SNAP = snap; showLock("The passphrase was changed. Enter the new one."); return null; }
+      if (snap) { D = await openSnap(snap, KEY); SNAP = snap; }
+    } catch { /* offline or mid-update: keep showing the last snapshot */ }
+  } else if (!demo) {
     try { D = await fetchJson("api/terra"); }
     catch (e) {
       if (e.message === "401") { showLock(); return null; }   // live server, no session
-      demo = true;                                              // no server at all: GitHub Pages
+      SNAP = await fetchSnap().catch(() => null);               // no server: GitHub Pages
+      if (SNAP) { cloud = true; document.body.classList.add("cloud"); showLock(); return null; }
+      demo = true;
     }
   }
   if (demo) D = D || await fetchJson("demo.json").catch(() => ({}));
@@ -974,20 +1009,33 @@ function showLock(msg) {
   document.body.classList.add("locked");
   lockEl.hidden = false; lockEl.classList.remove("open");
   $("slotRow").className = "slots";
-  $("lockMsg").textContent = msg || "Enter the access code to open the deck.";
+  $("lockMsg").textContent = msg || (cloud
+    ? `Enter your passphrase to decrypt the latest snapshot (${ageText(snapAge())} old).`
+    : "Enter the access code to open the deck.");
   codeIn.value = ""; drawSlots();
   setTimeout(() => codeIn.focus(), 60);
 }
 async function lockNow(msg) {
-  await fetch("api/lock", {method: "POST"}).catch(() => {});
-  D = null;
+  if (!cloud) await fetch("api/lock", {method: "POST"}).catch(() => {});
+  D = null; KEY = null;
   showLock(msg || "Deck locked.");
 }
 async function submitCode() {
   const code = codeIn.value;
   if (!code) { codeIn.focus(); return; }
   let r, body = {};
-  try {
+  if (cloud) {
+    $("lockMsg").textContent = "Decrypting…";
+    try {
+      const key = await deriveKey(code, SNAP);
+      D = await openSnap(SNAP, key);
+      KEY = key;
+      r = {ok: true};
+    } catch {
+      r = {ok: false}; body = {error: "passphrase"};
+    }
+  }
+  if (!cloud) try {
     r = await fetch("api/unlock", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({code})});
     body = await r.json();
   } catch { $("lockMsg").textContent = "Can't reach the Terra server. Is start_terra running?"; return; }
@@ -1005,7 +1053,8 @@ async function submitCode() {
     return;
   }
   row.className = "slots bad shake";
-  $("lockMsg").textContent = body.error === "locked"
+  $("lockMsg").textContent = body.error === "passphrase" ? "Wrong passphrase. Nothing was decrypted."
+    : body.error === "locked"
     ? `Too many wrong tries. Wait ${body.wait_s} seconds.`
     : `Wrong code. ${body.left} ${body.left === 1 ? "try" : "tries"} left before a 60-second lockout.`;
   setTimeout(() => { row.className = "slots"; codeIn.value = ""; drawSlots(); codeIn.focus(); }, 650);
