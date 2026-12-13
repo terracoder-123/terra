@@ -321,7 +321,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
 .lock-box h2{font:700 1.55rem var(--display);letter-spacing:.12em;margin:2px 0 0}
 #lockMsg{font-size:.9rem;color:var(--dim);min-height:2.8em;margin:4px 0 0;max-width:30ch}
 .slotwrap{position:relative;margin:10px 0 4px}
-.slots{display:flex;gap:6px;justify-content:center;max-width:310px;margin:0 auto}
+.slots{display:flex;gap:5px;justify-content:center;max-width:320px;margin:0 auto}
 .slot{flex:0 1 30px;min-width:8px;height:42px;border:1px solid var(--rule-2);border-radius:3px;background:var(--hull);
   display:grid;place-items:center;transition:border-color .2s}
 .slot.cur{border-color:var(--cyan);box-shadow:0 0 12px -3px var(--cyan)}
@@ -1135,10 +1135,10 @@ async function start() { if (await load()) arm(); }
 const lockEl = $("lock"), codeIn = $("code");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function drawSlots() {
-  // one box per character typed plus the cursor: the length is yours, not the page's
-  const n = codeIn.value.length, k = Math.min(n + 1, 24);
+  // 9 boxes for the 9-character codes; a longer code adds boxes as you type
+  const n = codeIn.value.length, k = Math.min(Math.max(9, n), 24);
   $("slotRow").innerHTML = Array.from({length: k}, (_, i) =>
-    `<span class="slot${i < n ? " f" : ""}${i === Math.min(n, k - 1) ? " cur" : ""}"></span>`).join("");
+    `<span class="slot${i < n ? " f" : ""}${i === n ? " cur" : ""}"></span>`).join("");
 }
 function showLock(msg) {
   document.body.classList.add("locked");
