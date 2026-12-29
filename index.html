@@ -55,6 +55,7 @@ header,main,footer{position:relative;z-index:1}
 #nav a.on::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:1px;background:var(--cyan);
   box-shadow:0 0 8px var(--cyan)}
 #nav kbd{font:.6rem var(--mono);color:var(--faint);margin-right:5px}
+#menuBtn,#nav small,.slim{display:none}
 .bar-r{margin-left:auto;display:flex;align-items:center;gap:12px}
 .badge{font:500 .64rem var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;
   border:1px solid var(--rule-2);border-radius:99px;color:var(--dim);display:flex;align-items:center;gap:7px;white-space:nowrap}
@@ -355,18 +356,38 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
 
 @media (min-width:981px){#goldTiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:1365px){#nav kbd{display:none}}
+/* no room for the links in a row: they drop down from the Menu button */
+@media (max-width:1239px){
+  #menuBtn{display:flex;align-items:center;gap:7px;margin-left:auto;height:38px;padding:0 15px;border:0;border-radius:99px;
+    cursor:pointer;background:var(--cyan);color:var(--void);font:700 .76rem var(--mono);letter-spacing:.08em;text-transform:uppercase}
+  #menuBtn::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  #menuBtn[aria-expanded="true"]::after{margin-top:4px;transform:rotate(225deg)}
+  .bar-r{margin-left:0}
+  #nav{display:none;position:absolute;top:100%;right:0;width:min(100%,440px);max-height:calc(100dvh - 64px);margin:0;overflow:auto;
+    flex-direction:column;gap:0;background:var(--hull);border:solid var(--rule-2);border-width:0 0 1px 1px;box-shadow:0 30px 60px #000}
+  #nav.open{display:flex}
+  #nav a{padding:9px clamp(16px,4vw,40px) 10px;font:600 .95rem/1.4 var(--display);color:var(--text);border-bottom:1px solid var(--rule)}
+  #nav a:hover{background:var(--hull-2)}
+  #nav a.on{box-shadow:inset 3px 0 0 var(--cyan)} #nav a.on::after{display:none}
+  #nav small{display:block;font:.86rem/1.3 var(--body);letter-spacing:0;text-transform:none;color:var(--dim)}
+  #nav a.slim{display:block} #nav span.slim{display:inline}
+}
 @media (max-width:980px){
+  /* one system at a time: openOne() marks it */
+  .js main>section:not(.now){display:none}
+  .bay.now{padding-top:28px}
   .hero{grid-template-columns:1fr}
   .dossier{max-width:420px;margin:0 auto;width:100%}
   .grid2{grid-template-columns:minmax(0,1fr)}
-  #nav{display:none}
 }
 @media (max-width:560px){
   .units{grid-template-columns:1fr}
   .ev{grid-template-columns:70px minmax(0,1fr) auto}
   .ev .sys{display:none}
-  .bar-r .badge{display:none}
+  .bar-r .badge,#clock{display:none}
+  .bar{gap:12px} #refresh{padding:7px}
 }
+@media (max-width:420px){.mark span{display:none}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
@@ -407,15 +428,17 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
 
 <header class="bar">
   <a class="mark" href="#top">TERRA<span>COMMAND</span></a>
+  <button id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav" aria-label="Systems">
-    <a href="#midas"><kbd>1</kbd>Midas</a>
-    <a href="#trend"><kbd>2</kbd>Trend</a>
-    <a href="#stocks"><kbd>3</kbd>Stocks</a>
-    <a href="#quant"><kbd>4</kbd>Quant</a>
-    <a href="#gold"><kbd>5</kbd>Goldbrain</a>
-    <a href="#paper"><kbd>6</kbd>Paper</a>
-    <a href="#lab"><kbd>7</kbd>Skills Lab</a>
-    <a href="#feed"><kbd>8</kbd>Activity</a>
+    <a href="#units" class="slim">Overview<small>Every system at a glance</small></a>
+    <a href="#midas"><kbd>1</kbd>Midas<small>Memecoin bot on Solana</small></a>
+    <a href="#trend"><kbd>2</kbd>Trend<small>Crypto, held while it trends up</small></a>
+    <a href="#stocks"><kbd>3</kbd>Stocks<small>Nasdaq and ASX, Shariah-screened</small></a>
+    <a href="#quant"><kbd>4</kbd>Quant<small>The six top-ranked stocks each month</small></a>
+    <a href="#gold"><kbd>5</kbd>Goldbrain<small>Gold bot on a demo account</small></a>
+    <a href="#paper"><kbd>6</kbd>Paper<span class="slim"> tests</span><small>New ideas, tested with pretend money</small></a>
+    <a href="#lab"><kbd>7</kbd>Skills Lab<small>The free course website</small></a>
+    <a href="#feed"><kbd>8</kbd>Activity<small>Latest trades from every system</small></a>
   </nav>
   <div class="bar-r">
     <button id="lockBtn" class="live-only" type="button" title="Lock the deck (L)">Lock</button>
@@ -429,7 +452,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
 <p id="demoBanner" hidden>Demo data. The live console runs privately on the operator's own machine and never publishes real figures.</p>
 
 <main>
-  <section class="hero" id="top">
+  <section class="hero now" id="top">
     <figure class="dossier" id="dossier" tabindex="0" role="button" aria-label="Terra Hunter 01. Press to rescan all systems.">
       <div class="tilt" id="tilt">
         <img src="assets/terra-hunter-01.webp" width="697" height="885"
@@ -1314,8 +1337,10 @@ $("units").addEventListener("pointermove", e => {
   const r = b.getBoundingClientRect();
   b.style.setProperty("--mx", e.clientX - r.left + "px"); b.style.setProperty("--my", e.clientY - r.top + "px");
 });
+const ONE_AT_A_TIME = matchMedia("(max-width:980px)");
 function jump(id) {
   const el = $(id); if (!el) return;
+  if (ONE_AT_A_TIME.matches) { location.hash = id; return; }
   el.scrollIntoView({behavior: REDUCED ? "auto" : "smooth"});
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
 }
@@ -1327,6 +1352,25 @@ $("fSeg").addEventListener("click", e => { const b = e.target.closest("button");
 document.querySelectorAll("#stocks th[data-k]").forEach(th => th.addEventListener("click", () => {
   stockUI.dir = stockUI.k === th.dataset.k ? -stockUI.dir : -1; stockUI.k = th.dataset.k; renderStocks(status(D));
 }));
+
+// narrow screens show one system at a time: the one in the address (#paper), or the cards
+function openOne(e) {
+  const t = $(location.hash.slice(1)), on = t && t.matches(".bay") ? t : $("top");
+  document.querySelectorAll("main>section").forEach(s => s.classList.toggle("now", s === on));
+  if (!ONE_AT_A_TIME.matches) return;
+  markNav(on.id === "top" ? "units" : on.id);
+  if (!e) return;
+  if (!t || t.id === "units") $("units").scrollIntoView({behavior: "instant"}); else scrollTo({top: 0, behavior: "instant"});
+  dispatchEvent(new Event("resize"));       // charts cannot be drawn while their section is closed
+}
+addEventListener("hashchange", openOne);
+openOne();
+
+const menu = on => { $("nav").classList.toggle("open", on); $("menuBtn").setAttribute("aria-expanded", on); };
+$("menuBtn").addEventListener("click", () => menu(!$("nav").classList.contains("open")));
+$("nav").addEventListener("click", () => menu(false));
+// pointerdown: an iPhone sends no click for a tap on plain text or background
+addEventListener("pointerdown", e => { if (!e.target.closest("#menuBtn,#nav")) menu(false); });
 
 const help = $("help");
 const toggleHelp = on => { help.hidden = !(on ?? help.hidden); };
@@ -1340,7 +1384,7 @@ addEventListener("keydown", e => {
   else if ((e.key === "l" || e.key === "L") && !demo) lockNow();
   else if (e.key === "t" || e.key === "T") scrollTo({top: 0, behavior: REDUCED ? "auto" : "smooth"});
   else if (e.key === "?") toggleHelp();
-  else if (e.key === "Escape") toggleHelp(false);
+  else if (e.key === "Escape") { toggleHelp(false); menu(false); }
 });
 
 /* scroll: reveal + nav highlight */
@@ -1349,8 +1393,9 @@ const revealIO = new IntersectionObserver(es => es.forEach(e => {
     if (e.target.contains($("eqChart")) && !$("eqChart")._seen) { $("eqChart")._seen = true; animateEq(); } }
 }), {threshold: .12});
 function observeReveals() { document.querySelectorAll(".reveal:not(.in)").forEach(el => revealIO.observe(el)); }
+function markNav(id) { document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + id)); }
 const navIO = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+  if (e.isIntersecting && !ONE_AT_A_TIME.matches) markNav(e.target.id);
 }), {rootMargin: "-45% 0px -50% 0px"});
 document.querySelectorAll("main section[id]").forEach(s => navIO.observe(s));
 
@@ -1362,6 +1407,12 @@ setInterval(() => {
 addEventListener("resize", () => { if (D) { drawEq(); renderUnits(status(D)); renderQuant(); } });
 document.documentElement.style.setProperty("--every", EVERY / 1000 + "s");
 setInterval(() => { if (!demo && !document.hidden && lockEl.hidden) load(); }, EVERY);
+// a phone keeps this page open for days: when it is looked at again and a newer version is online, load that
+document.addEventListener("visibilitychange", async () => {
+  if (!cloud || document.hidden) return;
+  const r = await fetch(location.pathname, {method: "HEAD", cache: "no-store"}).catch(() => null);
+  if (r && r.ok && Date.parse(r.headers.get("last-modified")) > Date.parse(document.lastModified)) location.reload();
+});
 
 rain();
 start();
