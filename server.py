@@ -7,6 +7,7 @@ Serves this folder plus /api/terra, which merges:
   GOLDBRAIN  http://127.0.0.1:5000/api/public   (its unlocked glance - Gold keeps
              equity and P/L behind its own login, and Terra respects that)
              + deploy/health.json               (supervisor, terminal, backups)
+  PAPER TESTS  results.json of every "... paper trader" folder beside GOLDBRAIN
   AI SKILLS LAB  git log + a HEAD check on both live sites
 
 Binds 127.0.0.1 only. GitHub Pages serves the same index.html with demo.json.
@@ -60,6 +61,7 @@ PUBLISH_KEY = Path(os.environ.get("TERRA_PUBLISH_KEY", HERE / "terra.publish.jso
 PUB_GIT = HERE / ".publish.git"            # bare repo: snapshots never touch the main history
 REMOTE = "https://github.com/terracoder-123/terra.git"
 PUB_BRANCH = os.environ.get("TERRA_PUB_BRANCH", "data")
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # else every git call pops up a window while Terra runs in the background
 PUBLISH_EVERY_S = 300
 ITER = 600_000
 SESSION_S = 12 * 3600
@@ -119,7 +121,7 @@ def seal(payload: dict, cfg: dict) -> bytes:
 
 def _git(*args: str, data: bytes | None = None) -> str:
     return subprocess.run(["git", "--git-dir", str(PUB_GIT), *args], input=data, capture_output=True,
-                          check=True, timeout=90).stdout.decode().strip()
+                          check=True, timeout=90, creationflags=NO_WINDOW).stdout.decode().strip()
 
 
 def publish_once(payload: dict | None = None) -> str:
@@ -127,7 +129,7 @@ def publish_once(payload: dict | None = None) -> str:
     accumulates history, so old snapshots are not kept around in the repo."""
     cfg = json.loads(PUBLISH_KEY.read_text(encoding="utf-8"))
     if not PUB_GIT.exists():
-        subprocess.run(["git", "init", "--bare", "-q", str(PUB_GIT)], check=True)
+        subprocess.run(["git", "init", "--bare", "-q", str(PUB_GIT)], check=True, creationflags=NO_WINDOW)
     blob = _git("hash-object", "-w", "--stdin", data=seal(payload or terra(), cfg))
     tree = _git("mktree", data=f"100644 blob {blob}\tsnapshot.json\n".encode())
     commit = _git("-c", "user.name=terra", "-c", "user.email=terra@localhost",
@@ -191,7 +193,7 @@ def lab() -> dict:
     try:
         h, ts, msg = subprocess.run(
             ["git", "-C", str(LAB_DIR), "log", "-1", "--format=%h|%cI|%s"],
-            capture_output=True, text=True, timeout=5).stdout.strip().split("|", 2)
+            capture_output=True, text=True, timeout=5, creationflags=NO_WINDOW).stdout.strip().split("|", 2)
         out["commit"] = {"hash": h, "ts": ts, "msg": msg}
     except Exception as e:  # noqa: BLE001
         out["commit"] = {"error": str(e)}
@@ -200,6 +202,17 @@ def lab() -> dict:
             _site_cache["v"] = dict(zip(LAB_SITES, ex.map(site_up, LAB_SITES.values())))
         _site_cache["ts"] = time.time()
     out["sites"] = _site_cache["v"]
+    return out
+
+
+def paper() -> list:
+    """The forward tests. Each paper trader writes its own results.json; a new one shows up by itself."""
+    out = []
+    for f in sorted(GOLD_DIR.parent.glob("* paper trader/results.json")):
+        try:
+            out.append(json.loads(f.read_text(encoding="utf-8")))
+        except (OSError, ValueError) as e:
+            out.append({"name": f.parent.name, "_error": str(e)})
     return out
 
 
@@ -218,7 +231,9 @@ def terra() -> dict:
         gold["health"] = json.loads((GOLD_DIR / "deploy" / "health.json").read_text(encoding="utf-8-sig"))
     except Exception as e:  # noqa: BLE001
         gold["health"] = {"_error": str(e)}
-    return {"ts": time.time(), "live": True, "midas": midas, "gold": gold, "lab": skills}
+    out = {"ts": time.time(), "live": True, "midas": midas, "gold": gold, "paper": paper(), "lab": skills}
+    # a source can send NaN (a missing price); a browser refuses the whole feed over it, so it goes out as null
+    return json.loads(json.dumps(out), parse_constant=lambda _: None)
 
 
 class Handler(SimpleHTTPRequestHandler):

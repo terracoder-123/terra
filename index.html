@@ -159,6 +159,7 @@ main{max-width:1280px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 40px;display:
 .unit>span{position:relative;z-index:1}
 .unit .go{position:absolute;right:14px;bottom:10px;font:.7rem var(--mono);color:var(--faint);transition:.25s}
 .unit:hover .go{color:var(--cyan);transform:translateX(3px)}
+.unit:last-child:nth-child(odd){grid-column:1/-1}
 
 /* ---------------------------------------------------------------- bays */
 .bay{position:relative}
@@ -353,10 +354,11 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
 #lockBtn:hover{border-color:var(--cyan);color:var(--cyan)}
 
 @media (min-width:981px){#goldTiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1365px){#nav kbd{display:none}}
 @media (max-width:980px){
   .hero{grid-template-columns:1fr}
   .dossier{max-width:420px;margin:0 auto;width:100%}
-  .grid2{grid-template-columns:1fr}
+  .grid2{grid-template-columns:minmax(0,1fr)}
   #nav{display:none}
 }
 @media (max-width:560px){
@@ -411,8 +413,9 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
     <a href="#stocks"><kbd>3</kbd>Stocks</a>
     <a href="#quant"><kbd>4</kbd>Quant</a>
     <a href="#gold"><kbd>5</kbd>Goldbrain</a>
-    <a href="#lab"><kbd>6</kbd>Skills Lab</a>
-    <a href="#feed"><kbd>7</kbd>Activity</a>
+    <a href="#paper"><kbd>6</kbd>Paper</a>
+    <a href="#lab"><kbd>7</kbd>Skills Lab</a>
+    <a href="#feed"><kbd>8</kbd>Activity</a>
   </nav>
   <div class="bar-r">
     <button id="lockBtn" class="live-only" type="button" title="Lock the deck (L)">Lock</button>
@@ -441,7 +444,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
           <small>OPERATOR</small>
           <strong id="plateName">TERRA HUNTER 01</strong>
           <div class="plate-row">
-            <span class="st"><span class="dot" id="plateDot" style="color:var(--faint)"></span><b id="plateSys">0/4</b>&nbsp;systems nominal</span>
+            <span class="st"><span class="dot" id="plateDot" style="color:var(--faint)"></span><b id="plateSys">0/5</b>&nbsp;systems nominal</span>
             <span>Mode <b id="plateMode">—</b></span>
           </div>
         </figcaption>
@@ -450,8 +453,8 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
 
     <div class="deck">
       <p class="eyebrow">Command deck</p>
-      <h1>Four systems.<br><em>One operator.</em></h1>
-      <p class="lede" id="lede">Linking to MIDAS, GOLDBRAIN, the stock book and AI Skills Lab…</p>
+      <h1>Five systems.<br><em>One operator.</em></h1>
+      <p class="lede" id="lede">Linking to MIDAS, GOLDBRAIN, the stock book, the paper tests and AI Skills Lab…</p>
       <div class="units" id="units"></div>
     </div>
   </section>
@@ -572,6 +575,15 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
     <div class="grid3" id="goldTiles"></div>
   </section>
 
+  <section class="bay" id="paper">
+    <div class="bay-head reveal">
+      <div><span class="code">SYS-03B · FORWARD TESTS</span><h2>Paper tests</h2></div>
+      <span id="paperChip"></span>
+      <p>Trading ideas tested on live prices with pretend money, $10,000 each. No orders are placed. What counts as good and when to stop was written down before the results came in.</p>
+    </div>
+    <div class="grid3" id="paperTests"></div>
+  </section>
+
   <section class="bay" id="lab">
     <div class="bay-head reveal">
       <div><span class="code">SYS-04 · WEB</span><h2>AI Skills Lab</h2></div>
@@ -606,7 +618,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
   <div class="panel">
     <h3 id="helpTitle">Keyboard shortcuts</h3>
     <dl>
-      <dt><kbd>1</kbd>–<kbd>7</kbd></dt><dd>Jump to a system</dd>
+      <dt><kbd>1</kbd>–<kbd>8</kbd></dt><dd>Jump to a system</dd>
       <dt><kbd>R</kbd></dt><dd>Rescan every system now</dd>
       <dt><kbd>T</kbd></dt><dd>Back to the top</dd>
       <dt><kbd>L</kbd></dt><dd>Lock the deck</dd>
@@ -625,6 +637,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const sign = (x, d = 2) => (x > 0 ? "+" : "") + (+x).toFixed(d);
 const cls = x => x > 0 ? "up" : x < 0 ? "down" : "";
 const num = (x, d = 0) => (+x).toLocaleString(undefined, {minimumFractionDigits: d, maximumFractionDigits: d});
+const usd = v => `<span class="${cls(v)}">${v > 0 ? "+" : v < 0 ? "−" : ""}$${num(Math.abs(v))}</span>`;
 const localTs = s => Date.parse(String(s).replace(" ", "T"));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 // demo.json is a frozen snapshot: measure "ago" from when it was made, not from today
@@ -675,7 +688,10 @@ function status(d) {
   const sites = Object.values(l.sites || {}), up = sites.filter(x => x.code && x.code < 400).length;
   const lab = !sites.length ? ["idle", "checking"] : up === sites.length ? ["ok", "all hosts up"]
     : up ? ["warn", up + "/" + sites.length + " hosts up"] : ["bad", "hosts down"];
-  return {midas, gold, stocks, lab};
+  const P = d.paper || [], hit = P.find(p => p.fall <= -p.stop), late = P.find(p => p._error || p.problem || d.ts - p.updated > 3600);
+  const paper = !P.length ? ["idle", "no data yet"] : hit ? ["bad", hit.name + " reached its stop"]
+    : late ? ["warn", "check " + late.name] : ["ok", "testing · paper"];
+  return {midas, gold, stocks, paper, lab};
 }
 
 /* -------------------------------------------------------- animation */
@@ -785,6 +801,7 @@ function renderUnits(st) {
   const held = acc.filter(a => a.position === "IN STOCK").length;
   const sites = Object.values(l.sites || {}), upN = sites.filter(x => x.code && x.code < 400).length;
   const avgMs = sites.filter(x => x.ms).reduce((a, x, _, A) => a + x.ms / A.length, 0);
+  const P = D.paper || [];
   const units = [
     {id: "midas", name: "Midas", st: st.midas, fig: roi.equity_sol ?? 0, fmt: v => num(v, 3) + "<small>SOL</small>",
      sub: roi.roi_pct != null ? `<span class="${cls(roi.roi_pct)}">${sign(roi.roi_pct)}%</span> since start · ${(m.positions || []).length} open` : "no data",
@@ -795,6 +812,8 @@ function renderUnits(st) {
      sub: esc(g.account || "no account") + (g.trades != null ? ` · ${g.trades} trades today` : "")},
     {id: "lab", name: "AI Skills Lab", st: st.lab, fig: upN, fmt: v => Math.round(v) + `<small>/ ${sites.length || 2} hosts up</small>`,
      sub: avgMs ? `${Math.round(avgMs)} ms average response` : "checking hosts"},
+    {id: "paper", name: "Paper tests", st: st.paper, fig: P.reduce((a, p) => a + (p.total || 0), 0), fmt: v => usd(v) + "<small>on paper</small>",
+     sub: P.map(p => esc(p.name) + " " + (p._error ? "unreadable" : p.n ? usd(p.total) : "no trades yet")).join(" · ") || "no data yet"},
   ];
   const box = $("units");
   if (!box.children.length) {
@@ -1030,6 +1049,26 @@ function renderGold(st) {
     tile("BACKUP", h.backup_ok_age_h != null ? h.backup_ok_age_h + " h" : "—", "since the last verified backup", h.backup_ok_age_h > 30 ? "down" : "");
 }
 
+function renderPaper(st) {
+  $("paperChip").innerHTML = chip(st.paper);
+  const fact = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const day = s => new Date(s * 1000).toLocaleString(undefined, {day: "numeric", month: "short", hour: "numeric", minute: "2-digit"});
+  $("paperTests").innerHTML = (D.paper || []).map(p => {
+    if (p._error) return `<div class="panel"><h3>${esc(p.name)}</h3><p class="empty">Its results can't be read: ${esc(p._error)}</p></div>`;
+    const next = p.looks.find(l => l[0] > p.n), [look, goal] = next || p.looks[p.looks.length - 1];
+    return `<div class="panel acct"><div class="acct-top"><b>${esc(p.name)}</b><span class="pill">${esc(p.market)}</span></div>
+      <div class="big">${usd(p.total)}</div>
+      <div class="meter"><i style="width:${Math.min(100, p.n / look * 100)}%"></i></div>
+      <div class="row"><span>${next ? `${p.n} of ${look} trades to the next look` : `${p.n} trades, last look done`}</span><span>checked ${ago(p.updated * 1000)}</span></div>
+      ${p.problem ? `<p class="empty" style="color:var(--warn)">${esc(p.problem)}</p>` : ""}
+      <dl class="facts" style="margin:10px 0 18px">${fact(p.start * 1000 > nowMs() ? "Starts" : "Started", day(p.start)) + fact("Won", p.n ? `${p.won} of ${p.n}` : "—")
+        + fact("Open now", p.open) + fact("Worst drop", `${usd(p.fall)} · stop at −$${num(p.stop)}`) + fact("Good result", esc(goal))}</dl>
+      <h3>Latest trades</h3><div class="list">${(p.trades || []).slice(-5).reverse().map(t =>
+        `<div class="li"><span class="s">${esc(t.side)}<small>${esc(t.why)} · ${ago(t.t * 1000)}</small></span><span class="v">${usd(t.usd)}</span></div>`).join("")
+        || `<p class="empty">No trades yet.</p>`}</div></div>`;
+  }).join("") || `<p class="empty">No paper tests found.</p>`;
+}
+
 function renderLab(st) {
   const l = D.lab || {};
   $("labChip").innerHTML = chip(st.lab);
@@ -1061,6 +1100,8 @@ function renderFeed() {
     txt: `${r.side} ${r.syms.length > 1 ? r.syms.length + " stocks: " : ""}${r.syms.join(", ")}`, val: ""}));
   const lt = (D.gold || {}).last_trade;
   if (lt && lt.ago_s != null) ev.push({t: nowMs() - lt.ago_s * 1000, sys: "GOLDBRAIN", c: "gold", txt: `${lt.side} · ${lt.strategy}`, val: ""});
+  (D.paper || []).forEach(p => (p.trades || []).forEach(t => ev.push({t: t.t * 1000, sys: "PAPER", c: "",
+    txt: `${p.name} · ${t.side} · ${t.why}`, val: usd(t.usd)})));
   const c = (D.lab || {}).commit || {};
   if (c.ts) ev.push({t: Date.parse(c.ts), sys: "SKILLS LAB", c: "lab", txt: `Commit: ${c.msg}`, val: c.hash});
   ev.sort((a, b) => b.t - a.t);
@@ -1070,9 +1111,9 @@ function renderFeed() {
 }
 
 function renderHead(st) {
-  const ok = Object.values(st).filter(s => s[0] === "ok").length;
-  $("plateSys").textContent = ok + "/4";
-  $("plateDot").style.color = ok === 4 ? css("--ok") : ok >= 2 ? css("--warn") : css("--bad");
+  const ok = Object.values(st).filter(s => s[0] === "ok").length, all = Object.keys(st).length;
+  $("plateSys").textContent = ok + "/" + all;
+  $("plateDot").style.color = ok === all ? css("--ok") : ok >= 2 ? css("--warn") : css("--bad");
   const age = snapAge(), stale = cloud && age > STALE_MIN;
   $("plateMode").textContent = demo ? "DEMO" : cloud ? "SNAPSHOT" : "LIVE";
   const mode = $("mode");
@@ -1082,10 +1123,10 @@ function renderHead(st) {
   ban.hidden = !(demo || stale);
   ban.textContent = demo ? "Demo data. The live console runs privately on the operator's own machine and never publishes real figures."
     : `This snapshot is ${ageText(age)} old. The laptop may be off, asleep, or not running Terra, so statuses below may be out of date.`;
-  const names = {midas: "MIDAS", gold: "GOLDBRAIN", stocks: "Stock book", lab: "AI Skills Lab"};
+  const names = {midas: "MIDAS", gold: "GOLDBRAIN", stocks: "Stock book", paper: "Paper tests", lab: "AI Skills Lab"};
   const issues = Object.entries(st).filter(([, s]) => s[0] !== "ok").map(([k, s]) => `<b>${names[k]}</b>: ${esc(s[1])}`);
-  $("lede").innerHTML = ok === 4 ? "Every system is up and reporting. Pick one to dig in, or let the deck refresh itself."
-    : `<b>${ok} of 4</b> systems fully nominal. ${issues.join(" · ")}.`;
+  $("lede").innerHTML = ok === all ? "Every system is up and reporting. Pick one to dig in, or let the deck refresh itself."
+    : `<b>${ok} of ${all}</b> systems fully nominal. ${issues.join(" · ")}.`;
   $("updated").textContent = "updated " + new Date().toLocaleTimeString();
 }
 
@@ -1094,7 +1135,7 @@ function render() {
   document.body.classList.toggle("demo", demo);
   document.body.classList.toggle("cloud", cloud);
   renderHead(st); renderUnits(st); renderMidas(st); renderTrend(); renderStocks(st); renderQuant();
-  renderGold(st); renderLab(st); renderFeed();
+  renderGold(st); renderPaper(st); renderLab(st); renderFeed();
   observeReveals();
   return st;
 }
@@ -1291,7 +1332,7 @@ const help = $("help");
 const toggleHelp = on => { help.hidden = !(on ?? help.hidden); };
 $("helpBtn").addEventListener("click", () => toggleHelp(true));
 help.addEventListener("click", e => { if (e.target === help) toggleHelp(false); });
-const KEYS = {"1": "midas", "2": "trend", "3": "stocks", "4": "quant", "5": "gold", "6": "lab", "7": "feed"};
+const KEYS = {"1": "midas", "2": "trend", "3": "stocks", "4": "quant", "5": "gold", "6": "paper", "7": "lab", "8": "feed"};
 addEventListener("keydown", e => {
   if (!lockEl.hidden || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (KEYS[e.key]) jump(KEYS[e.key]);

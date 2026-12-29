@@ -2288,5 +2288,9 @@
 "ms": 410
 }
 }
-}
+},
+ "paper": [
+  {"name": "Gold signals", "market": "Gold", "start": 1795939493, "updated": 1797149003, "problem": null, "n": 12, "won": 7, "total": 184.0, "fall": -96.0, "open": 1, "stop": 850, "looks": [[30, "+$1,250 or more"]], "trades": [{"t": 1796949093, "side": "Sell", "usd": -100.0, "why": "stopped"}, {"t": 1797059093, "side": "Sell", "usd": 125.0, "why": "target 2"}, {"t": 1797140093, "side": "Buy", "usd": 50.0, "why": "target 1, rest at entry"}]},
+  {"name": "Nasdaq rule", "market": "Nasdaq 100", "start": 1795939493, "updated": 1797148493, "problem": null, "n": 9, "won": 4, "total": -37.0, "fall": -88.0, "open": 0, "stop": 1100, "looks": [[100, "in profit or a small loss"]], "trades": [{"t": 1796979093, "side": "Buy", "usd": 61.0, "why": "end of the day"}, {"t": 1797069093, "side": "Sell", "usd": -28.0, "why": "price came back"}]}
+ ]
 }

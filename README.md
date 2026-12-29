@@ -4,9 +4,10 @@ One command deck for every system run by **Terra Hunter 01**:
 
 - **MIDAS**: Solana memecoin bot, crypto trend book and the NASDAQ/ASX stock book (all paper)
 - **GOLDBRAIN**: XAU/USD engine on an MT5 demo account
+- **Paper tests**: forward tests with pretend money. Every `* paper trader` folder beside GOLDBRAIN that writes a `results.json` shows up by itself
 - **AI Skills Lab**: [ai-skills-lab-ar26.web.app](https://ai-skills-lab-ar26.web.app)
 
-Live status, equity curve, trades, Shariah screen results and a merged activity feed. It's animated (rain, a tilting and scanning portrait, number counters, a self-drawing chart) and interactive (jump cards, sortable and filterable tables, chart readouts, keyboard shortcuts `1`–`6`, `R`, `T`, `?`).
+Live status, equity curve, trades, Shariah screen results and a merged activity feed. It's animated (rain, a tilting and scanning portrait, number counters, a self-drawing chart) and interactive (jump cards, sortable and filterable tables, chart readouts, keyboard shortcuts `1`–`8`, `R`, `T`, `?`).
 
 ## Three modes
 
