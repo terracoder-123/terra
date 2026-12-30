@@ -1,0 +1,10 @@
+{
+  "name": "Terra Command",
+  "short_name": "Terra",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05080F",
+  "theme_color": "#05080F",
+  "icons": [{"src": "assets/icon.png", "sizes": "512x512", "type": "image/png"}]
+}

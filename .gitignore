@@ -4,3 +4,5 @@ terra.secret.json
 terra.publish.json
 .publish.git/
 *.log
+terra.push.json*
+terra.told.json*

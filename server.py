@@ -8,6 +8,7 @@ Serves this folder plus /api/terra, which merges:
              equity and P/L behind its own login, and Terra respects that)
              + deploy/health.json               (supervisor, terminal, backups)
   PAPER TESTS  results.json of every "... paper trader" folder beside GOLDBRAIN
+               (their alerts.json goes to the user's iPhone as notifications, see push.py)
   AI SKILLS LAB  git log + a HEAD check on both live sites
 
 Binds 127.0.0.1 only. GitHub Pages serves the same index.html with demo.json.
@@ -43,6 +44,8 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import push
+
 HERE = Path(__file__).resolve().parent
 PORT = 7777
 MIDAS = "http://127.0.0.1:8080"
@@ -63,13 +66,15 @@ REMOTE = "https://github.com/terracoder-123/terra.git"
 PUB_BRANCH = os.environ.get("TERRA_PUB_BRANCH", "data")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # else every git call pops up a window while Terra runs in the background
 PUBLISH_EVERY_S = 300
+NOTIFY_EVERY_S = 30
 ITER = 600_000
 SESSION_S = 12 * 3600
 SESSIONS: dict[str, float] = {}          # token -> expiry
 FAILS = {"n": 0, "until": 0.0}
 # only these are ever served from disk - never server.py or terra.secret.json
 PUBLIC = {"/": "index.html", "/index.html": "index.html", "/demo.json": "demo.json",
-          "/assets/terra-hunter-01.webp": "assets/terra-hunter-01.webp"}
+          "/assets/terra-hunter-01.webp": "assets/terra-hunter-01.webp",
+          "/manifest.webmanifest": "manifest.webmanifest", "/assets/icon.png": "assets/icon.png"}
 
 
 def _hash(code: str, salt: bytes) -> str:
@@ -148,6 +153,15 @@ def publisher() -> None:
         time.sleep(PUBLISH_EVERY_S)
 
 
+def notifier() -> None:
+    while True:
+        try:
+            push.tell(news())
+        except Exception as e:  # noqa: BLE001 - offline, or the push service is busy: try again next round
+            print(time.strftime("%H:%M:%S"), "notification not sent yet:", e)
+        time.sleep(NOTIFY_EVERY_S)
+
+
 def code_ok(code: str) -> bool:
     s = json.loads(SECRET.read_text(encoding="utf-8"))
     return hmac.compare_digest(_hash(code, bytes.fromhex(s["salt"])), s["hash"])
@@ -216,6 +230,17 @@ def paper() -> list:
     return out
 
 
+def news() -> dict:
+    """What the paper traders want the phone to know: {"folder/trade": [title, text]}. It goes out sealed, never into the published copy."""
+    out = {}
+    for f in sorted(GOLD_DIR.parent.glob("* paper trader/alerts.json")):
+        try:
+            out |= {f"{f.parent.name}/{k}": v for k, v in json.loads(f.read_text(encoding="utf-8")).items()}
+        except (OSError, ValueError) as e:
+            print(time.strftime("%H:%M:%S"), "cannot read", f, e)
+    return out
+
+
 def terra() -> dict:
     with ThreadPoolExecutor(3) as ex:
         m, g, l = ex.submit(get_json, f"{MIDAS}/api/status"), ex.submit(get_json, f"{GOLD}/api/public"), ex.submit(lab)
@@ -231,7 +256,7 @@ def terra() -> dict:
         gold["health"] = json.loads((GOLD_DIR / "deploy" / "health.json").read_text(encoding="utf-8-sig"))
     except Exception as e:  # noqa: BLE001
         gold["health"] = {"_error": str(e)}
-    out = {"ts": time.time(), "live": True, "midas": midas, "gold": gold, "paper": paper(), "lab": skills}
+    out = {"ts": time.time(), "live": True, "midas": midas, "gold": gold, "paper": paper(), "lab": skills, "push": push.public()}
     # a source can send NaN (a missing price); a browser refuses the whole feed over it, so it goes out as null
     return json.loads(json.dumps(out), parse_constant=lambda _: None)
 
@@ -303,5 +328,6 @@ if __name__ == "__main__":
         sys.exit()
     if PUBLISH_KEY.exists() and "--no-publish" not in sys.argv:
         threading.Thread(target=publisher, daemon=True, name="publisher").start()
+        threading.Thread(target=notifier, daemon=True, name="notifier").start()
     print(f"Terra on http://127.0.0.1:{PORT}")
     ThreadingHTTPServer(("127.0.0.1", PORT), partial(Handler, directory=str(HERE))).serve_forever()

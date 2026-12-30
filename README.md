@@ -17,6 +17,16 @@ Live status, equity curve, trades, Shariah screen results and a merged activity 
 | GitHub Pages, with snapshots on | **Real numbers, encrypted.** Every 5 minutes the laptop seals a snapshot with AES-256-GCM (key = PBKDF2-SHA256 of your passphrase, 600,000 rounds) and force-pushes it to the `data` branch. The page decrypts it in your browser. Anyone without the passphrase sees only ciphertext. |
 | GitHub Pages, no snapshot yet / `?demo` | **Demo**: `demo.json`, synthetic numbers. |
 
+## Notifications on an iPhone
+
+The laptop can send a message to the phone when a paper trade is taken, changes or closes. Add the GitHub Pages site to the Home Screen (iOS 18.4 or newer), open it from its icon, then Menu → Notifications → Turn on. The page shows a code; give it to the laptop once:
+
+```
+python push.py <code>
+```
+
+Every paper trader can write an `alerts.json` (`{"trade": ["title", "text"]}`). Terra looks every 30 seconds and sends what is new or changed, as long as snapshots are on. Messages are sealed for the phone (Web Push, RFC 8291), so Apple passes them on without being able to read them. The keys stay in `terra.push.json` (git-ignored). `python check_push.py` tests it all without sending anything.
+
 ## Run
 
 ```
@@ -27,6 +37,6 @@ start_terra.bat        (or: python server.py)
 
 **Publish passphrase.** On first start the console also asks for a publish passphrase (9+ characters, not a word or a name). It unlocks the real numbers on the GitHub site. The encrypted file is public, so a long passphrase is what keeps it private. Only a key derived from it is stored, in `terra.publish.json` (git-ignored). Change both codes any time with `reset_codes.bat`. Run with `--no-publish` to keep everything local. Snapshots only go up while Terra is running, and the site warns when the latest one is over 20 minutes old.
 
-Python 3.10+, standard library only. MIDAS must be running on :8080 and GOLDBRAIN's console on :5000. If one is down, its card says so.
+Python 3.10+, with `cryptography` and `certifi`; the rest is the standard library. MIDAS must be running on :8080 and GOLDBRAIN's console on :5000. If one is down, its card says so.
 
 All trading shown is simulated. Nothing here is financial advice.

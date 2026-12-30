@@ -7,6 +7,8 @@
 <meta name="description" content="Terra: one live console for MIDAS, GOLDBRAIN, the NASDAQ/ASX stock book and AI Skills Lab, run by Terra Hunter 01.">
 <meta name="theme-color" content="#05080F">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%2305080F'/><path d='M7 9h18M16 9v15' stroke='%2345E3FF' stroke-width='3'/></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -177,7 +179,10 @@ main{max-width:1280px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 40px;display:
 .btn{font:500 .72rem var(--mono);letter-spacing:.06em;padding:7px 12px;border:1px solid var(--rule-2);border-radius:2px;
   background:var(--hull);color:var(--text);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .btn:hover{border-color:var(--cyan);color:var(--cyan);text-decoration:none}
-.demo .live-only,.demo .local-only,.cloud .local-only{display:none!important}
+.demo .live-only,.demo .local-only,.cloud .local-only,body:not(.cloud) .cloud-only{display:none!important}
+#alertBox p{margin:0 0 14px;max-width:60ch}
+#alertBox textarea{width:100%;height:5.6em;padding:10px;resize:none;font:.74rem/1.5 var(--mono);color:var(--dim);background:var(--void);
+  border:1px solid var(--rule-2);border-radius:3px;word-break:break-all}
 .lock-demo{display:none;margin-top:8px;font:.72rem var(--mono)}
 .cloud .lock-demo{display:inline}
 
@@ -226,6 +231,7 @@ main{max-width:1280px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 40px;display:
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));
   transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
 .acct .row{display:flex;justify-content:space-between;font:.72rem var(--mono);color:var(--dim)}
+.acct .live{margin:2px 0 8px;font-size:.84rem;color:var(--text)}
 
 .vs{display:grid;gap:12px}
 .vs-row{display:grid;grid-template-columns:70px 1fr 64px;gap:10px;align-items:center;font:.74rem var(--mono)}
@@ -439,6 +445,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
     <a href="#paper"><kbd>6</kbd>Paper<span class="slim"> tests</span><small>New ideas, tested with pretend money</small></a>
     <a href="#lab"><kbd>7</kbd>Skills Lab<small>The free course website</small></a>
     <a href="#feed"><kbd>8</kbd>Activity<small>Latest trades from every system</small></a>
+    <a href="#alerts" class="slim cloud-only">Notifications<small>Paper trade news on your iPhone</small></a>
   </nav>
   <div class="bar-r">
     <button id="lockBtn" class="live-only" type="button" title="Lock the deck (L)">Lock</button>
@@ -629,6 +636,15 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
       <p>Everything that happened across the deck, newest first.</p>
     </div>
     <div class="panel reveal"><div class="feed" id="feedList"></div></div>
+  </section>
+
+  <section class="bay cloud-only" id="alerts">
+    <div class="bay-head reveal">
+      <div><span class="code">YOUR IPHONE</span><h2>Notifications</h2></div>
+      <span id="alertChip"></span>
+      <p>Your iPhone gets a message when a paper trade is taken, changes or closes, usually within 10 minutes. The laptop has to be on.</p>
+    </div>
+    <div class="panel reveal" id="alertBox"></div>
   </section>
 </main>
 
@@ -1081,6 +1097,7 @@ function renderPaper(st) {
     const next = p.looks.find(l => l[0] > p.n), [look, goal] = next || p.looks[p.looks.length - 1];
     return `<div class="panel acct"><div class="acct-top"><b>${esc(p.name)}</b><span class="pill">${esc(p.market)}</span></div>
       <div class="big">${usd(p.total)}</div>
+      ${(p.now || []).map(o => `<div class="row live"><span>${esc(o.side)} open since ${day(o.t)}${o.half ? ", half closed" : ""}</span><b>${usd(o.usd)}</b></div>`).join("")}
       <div class="meter"><i style="width:${Math.min(100, p.n / look * 100)}%"></i></div>
       <div class="row"><span>${next ? `${p.n} of ${look} trades to the next look` : `${p.n} trades, last look done`}</span><span>checked ${ago(p.updated * 1000)}</span></div>
       ${p.problem ? `<p class="empty" style="color:var(--warn)">${esc(p.problem)}</p>` : ""}
@@ -1091,6 +1108,42 @@ function renderPaper(st) {
         || `<p class="empty">No trades yet.</p>`}</div></div>`;
   }).join("") || `<p class="empty">No paper tests found.</p>`;
 }
+
+// push.py on the laptop sends them. Only an app opened from the Home Screen can have them, from iOS 18.4 on (there the iPhone shows them by itself, no service worker).
+let PM = null, SUB = null, subMark = "", pushErr = "";
+async function setSub(s) {
+  SUB = s;
+  const h = s && new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s.endpoint)));
+  subMark = h ? Array.from(h.slice(0, 8), x => x.toString(16).padStart(2, "0")).join("") : "";
+}
+async function initPush() {
+  if ("standalone" in navigator && window.pushManager) PM = window.pushManager;
+  if (PM) await setSub(await PM.getSubscription());
+}
+const pushCode = () => { const {endpoint, keys} = SUB.toJSON(); return btoa(JSON.stringify({endpoint, p256dh: keys.p256dh, auth: keys.auth})); };
+function renderAlerts() {
+  const P = D.push || {}, allowed = window.Notification?.permission, on = SUB && allowed === "granted" && (P.phones || []).includes(subMark);
+  const html = (!PM ? `<p>They only work in the Terra app on your iPhone's Home Screen, with iOS 18.4 or newer. Already in the app? Then delete its icon, open Terra in Safari and tap Share, then Add to Home Screen.</p>`
+    : on ? `<p>This iPhone is connected. To stop the messages, open Settings on your iPhone, then Notifications, then Terra.</p>`
+    : allowed === "denied" ? `<p>Your iPhone blocks them. Open Settings, then Notifications, then Terra, and allow them. Then come back here.</p>`
+    : SUB ? `<p>Last step: copy this code and paste it in the chat with Claude. It only lets your laptop send messages to this iPhone.</p><textarea readonly aria-label="Your code">${pushCode()}</textarea><button type="button" class="lock-go" id="copyCode">COPY</button>`
+    : !P.key ? `<p>Almost ready. The laptop still has to send its part. Try again in 5 minutes.</p>`
+    : `<p>Tap the button, then tap Allow.</p><button type="button" class="lock-go">TURN ON</button>`)
+    + (pushErr ? `<p style="color:var(--warn);margin-top:14px">That did not work: ${esc(pushErr)}</p>` : "");
+  const box = $("alertBox");
+  $("alertChip").innerHTML = chip(on ? ["ok", "on"] : ["idle", "off"]);
+  if (box._html !== html) box.innerHTML = box._html = html;       // this runs every 15 s: leave a button alone while it is in use
+}
+$("alertBox").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  pushErr = "";
+  try {
+    if (b.id === "copyCode") { await navigator.clipboard.writeText(pushCode()); b.textContent = "COPIED"; return; }
+    if (await Notification.requestPermission() === "granted")
+      await setSub(await PM.subscribe({userVisibleOnly: true, applicationServerKey: b64(D.push.key)}));
+  } catch (err) { pushErr = err.message; }
+  if (D) renderAlerts();
+});
 
 function renderLab(st) {
   const l = D.lab || {};
@@ -1158,7 +1211,7 @@ function render() {
   document.body.classList.toggle("demo", demo);
   document.body.classList.toggle("cloud", cloud);
   renderHead(st); renderUnits(st); renderMidas(st); renderTrend(); renderStocks(st); renderQuant();
-  renderGold(st); renderPaper(st); renderLab(st); renderFeed();
+  renderGold(st); renderPaper(st); renderLab(st); renderFeed(); renderAlerts();
   observeReveals();
   return st;
 }
@@ -1416,6 +1469,7 @@ document.addEventListener("visibilitychange", async () => {
 
 rain();
 start();
+initPush().catch(e => { pushErr = e.message; }).then(() => { if (D) renderAlerts(); });
 </script>
 </body>
 </html>
