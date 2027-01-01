@@ -9,6 +9,8 @@ Serves this folder plus /api/terra, which merges:
              + deploy/health.json               (supervisor, terminal, backups)
   PAPER TESTS  results.json of every "... paper trader" folder beside GOLDBRAIN
                (their alerts.json goes to the user's iPhone as notifications, see push.py)
+  TRADE DESK   desk.json of the paper trader that copies a signal group: signals, messages
+               and prices, at /api/desk. The sealed copy for the phone has them too, without the buttons.
   AI SKILLS LAB  git log + a HEAD check on both live sites
 
 Binds 127.0.0.1 only. GitHub Pages serves the same index.html with demo.json.
@@ -20,8 +22,8 @@ Five wrong tries lock entry for 60 seconds.
 
 ENCRYPTED SNAPSHOTS (optional, for the GitHub Pages copy): with a publish
 passphrase set (--set-publish-code), every 5 minutes the full /api/terra
-payload is sealed with AES-256-GCM (key = PBKDF2-SHA256 of the passphrase,
-600k rounds) and force-pushed as snapshot.json to the repo's `data` branch.
+payload, with the trade desk's, is sealed with AES-256-GCM (key = PBKDF2-SHA256 of the
+passphrase, 600k rounds) and force-pushed as snapshot.json to the repo's `data` branch.
 Only the ciphertext leaves this machine; the page decrypts it in the browser.
 """
 from __future__ import annotations
@@ -32,10 +34,12 @@ import threading
 import hashlib
 import hmac
 import json
+import math
 import os
 import secrets
 import subprocess
 import sys
+import tempfile
 import time
 from http.cookies import SimpleCookie
 import urllib.request
@@ -61,7 +65,6 @@ MIDAS_DROP = ("log", "shadow", "incoming", "rejected", "paperbook", "quietbook",
 _site_cache: dict = {"ts": 0, "v": {}}
 SECRET = Path(os.environ.get("TERRA_SECRET", HERE / "terra.secret.json"))
 PUBLISH_KEY = Path(os.environ.get("TERRA_PUBLISH_KEY", HERE / "terra.publish.json"))
-PUB_GIT = HERE / ".publish.git"            # bare repo: snapshots never touch the main history
 REMOTE = "https://github.com/terracoder-123/terra.git"
 PUB_BRANCH = os.environ.get("TERRA_PUB_BRANCH", "data")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # else every git call pops up a window while Terra runs in the background
@@ -71,6 +74,9 @@ ITER = 600_000
 SESSION_S = 12 * 3600
 SESSIONS: dict[str, float] = {}          # token -> expiry
 FAILS = {"n": 0, "until": 0.0}
+# the trade desk's buttons, and how many numbers each sends along (the signal's number, a stop, a target)
+DESK = {"close": 1, "half": 1, "even": 1, "move": 3, "all": 0, "check": 0, "off": 0, "on": 0, "metatrader": 0}
+DESK_WAIT_S = 240
 # only these are ever served from disk - never server.py or terra.secret.json
 PUBLIC = {"/": "index.html", "/index.html": "index.html", "/demo.json": "demo.json",
           "/assets/terra-hunter-01.webp": "assets/terra-hunter-01.webp",
@@ -124,23 +130,20 @@ def seal(payload: dict, cfg: dict) -> bytes:
                        "salt": b64(bytes.fromhex(cfg["salt"])), "iv": b64(iv), "ct": b64(ct)}).encode()
 
 
-def _git(*args: str, data: bytes | None = None) -> str:
-    return subprocess.run(["git", "--git-dir", str(PUB_GIT), *args], input=data, capture_output=True,
-                          check=True, timeout=90, creationflags=NO_WINDOW).stdout.decode().strip()
-
-
-def publish_once(payload: dict | None = None) -> str:
-    """One orphan commit holding snapshot.json, force-pushed: the branch never
-    accumulates history, so old snapshots are not kept around in the repo."""
-    cfg = json.loads(PUBLISH_KEY.read_text(encoding="utf-8"))
-    if not PUB_GIT.exists():
-        subprocess.run(["git", "init", "--bare", "-q", str(PUB_GIT)], check=True, creationflags=NO_WINDOW)
-    blob = _git("hash-object", "-w", "--stdin", data=seal(payload or terra(), cfg))
-    tree = _git("mktree", data=f"100644 blob {blob}\tsnapshot.json\n".encode())
-    commit = _git("-c", "user.name=terra", "-c", "user.email=terra@localhost",
-                  "commit-tree", tree, "-m", "encrypted snapshot")
-    _git("push", "-f", "-q", REMOTE, f"{commit}:refs/heads/{PUB_BRANCH}")
-    return commit
+def publish_once() -> None:
+    """One orphan commit holding snapshot.json, force-pushed: the branch never accumulates history,
+    and the repo it is made in is gone afterwards, so old snapshots are kept nowhere."""
+    snapshot = seal(terra() | {"desk": desk()}, json.loads(PUBLISH_KEY.read_text(encoding="utf-8")))
+    with tempfile.TemporaryDirectory(prefix="terra-", ignore_cleanup_errors=True) as repo:
+        def git(*args: str, data: bytes | None = None) -> str:
+            return subprocess.run(["git", "--git-dir", repo, *args], input=data, capture_output=True,
+                                  check=True, timeout=90, creationflags=NO_WINDOW).stdout.decode().strip()
+        git("init", "--bare", "-q")
+        blob = git("hash-object", "-w", "--stdin", data=snapshot)
+        tree = git("mktree", data=f"100644 blob {blob}\tsnapshot.json\n".encode())
+        commit = git("-c", "user.name=terra", "-c", "user.email=terra@localhost",
+                     "commit-tree", tree, "-m", "encrypted snapshot")
+        git("push", "-f", "-q", REMOTE, f"{commit}:refs/heads/{PUB_BRANCH}")
 
 
 def publisher() -> None:
@@ -156,7 +159,7 @@ def publisher() -> None:
 def notifier() -> None:
     while True:
         try:
-            push.tell(news())
+            push.tell(news(), f.parent.name if (f := desk_file()) else "")
         except Exception as e:  # noqa: BLE001 - offline, or the push service is busy: try again next round
             print(time.strftime("%H:%M:%S"), "notification not sent yet:", e)
         time.sleep(NOTIFY_EVERY_S)
@@ -226,7 +229,7 @@ def paper() -> list:
         try:
             out.append(json.loads(f.read_text(encoding="utf-8")))
         except (OSError, ValueError) as e:
-            out.append({"name": f.parent.name, "_error": str(e)})
+            out.append({"name": f.parent.name, "desk": (f.parent / "desk.json").exists(), "_error": str(e)})
     return out
 
 
@@ -239,6 +242,52 @@ def news() -> dict:
         except (OSError, ValueError) as e:
             print(time.strftime("%H:%M:%S"), "cannot read", f, e)
     return out
+
+
+def no_nan(data: dict) -> dict:
+    """A source can send NaN (a missing price); a browser refuses the whole feed over it, so it goes out as null."""
+    return json.loads(json.dumps(data), parse_constant=lambda _: None)
+
+
+def desk_file() -> Path | None:
+    return next(GOLD_DIR.parent.glob("* paper trader/desk.json"), None)
+
+
+def desk() -> dict:
+    """The signals, messages and prices of the copy trader."""
+    f = desk_file()
+    if not f:
+        return {"_error": "No signals yet. They come with the next look at the group, within 5 minutes."}
+    try:
+        return no_nan(json.loads(f.read_text(encoding="utf-8")))
+    except (OSError, ValueError) as e:
+        return {"_error": f"The signals can't be read right now: {e}"}
+
+
+def press(do: str, numbers: list) -> tuple[int, dict]:
+    """A button of the trade desk: the copy trader itself does it, and says in one line what it did."""
+    here = desk_file()
+    if not here:
+        return 404, {"ok": False, "message": "There is no copy trader on this PC."}
+    p = subprocess.Popen([sys.executable, "-X", "utf8", "-B", "paper.py", do, *map(str, numbers)], cwd=here.parent, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", creationflags=NO_WINDOW)
+    try:
+        said = p.communicate(timeout=DESK_WAIT_S)[0].split("\n")
+    except subprocess.TimeoutExpired:          # left to finish: stopped halfway it could leave a trade half closed
+        said = []
+    said = [line for line in said if line.strip()]
+    return (200, {"ok": p.returncode == 0, "message": said[-1].strip()}) if said else (502, {"ok": False, "message": "No answer. Look at the trade before you try again."})
+
+
+def asked(raw: bytes) -> tuple[str, list] | None:
+    """What a button sent, as (button, numbers), or None if no button sends such a thing."""
+    try:
+        body = json.loads(raw)
+        do, numbers = body["do"], body.get("n") or []
+        good = len(numbers) == DESK[do] and all(type(n) in (int, float) and math.isfinite(n) for n in numbers) and type((numbers or [0])[0]) is int
+        return (do, numbers) if good else None
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return None
 
 
 def terra() -> dict:
@@ -257,11 +306,14 @@ def terra() -> dict:
     except Exception as e:  # noqa: BLE001
         gold["health"] = {"_error": str(e)}
     out = {"ts": time.time(), "live": True, "midas": midas, "gold": gold, "paper": paper(), "lab": skills, "push": push.public()}
-    # a source can send NaN (a missing price); a browser refuses the whole feed over it, so it goes out as null
-    return json.loads(json.dumps(out), parse_constant=lambda _: None)
+    return no_nan(out)
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("X-Frame-Options", "DENY")     # no other page may show Terra inside itself and steal a click on a button
+        super().end_headers()
+
     def _json(self, code: int, body: dict, cookie: str | None = None) -> None:
         raw = json.dumps(body).encode()
         self.send_response(code)
@@ -284,13 +336,19 @@ class Handler(SimpleHTTPRequestHandler):
         SESSIONS.pop(t, None)
         return False
 
+    def _own_page(self) -> bool:
+        """The request comes from a button on Terra's page, not from another website that is open in the same browser."""
+        host = self.headers.get("Host")
+        return (host in (f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}")
+                and self.headers.get("Origin") == f"http://{host}" and self.headers.get("Content-Type") == "application/json")
+
     def do_GET(self):
         path = self.path.split("?", 1)[0]
-        if path == "/api/terra":
+        if path in ("/api/terra", "/api/desk"):
             if not self._authed():
                 self._json(401, {"error": "locked"})
             else:
-                self._json(200, terra())
+                self._json(200, terra() if path == "/api/terra" else desk())
         elif path in PUBLIC:
             self.path = "/" + PUBLIC[path]
             super().do_GET()
@@ -310,6 +368,11 @@ class Handler(SimpleHTTPRequestHandler):
         elif path == "/api/lock":
             SESSIONS.pop(self._token(), None)
             self._json(200, {"ok": True}, "")
+        elif path == "/api/desk":
+            n = self.headers.get("Content-Length") or ""
+            what = asked(self.rfile.read(min(int(n), 400))) if n.isdecimal() and len(n) < 6 else None
+            self._json(*((401, {"error": "locked"}) if not self._authed() else (403, {"error": "only from Terra's own page"}) if not self._own_page()
+                         else press(*what) if what else (400, {"error": "no button sends this"})))
         else:
             self.send_error(404)
 

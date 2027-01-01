@@ -87,7 +87,9 @@ push.send(phone, "Paper: sell opened", "Sold at 1,234.5. Stop −$92 ✓")
 head, body = came.pop()
 note = read(body)["notification"]
 check("only the phone can read it, and it reads right", (read(body)["web_push"], note["title"], note["body"]), (8030, "Paper: sell opened", "Sold at 1,234.5. Stop −$92 ✓"))
-check("a tap opens the paper tests", note["navigate"].endswith("/terra/#paper"))
+check("a tap opens the tests", note["navigate"].endswith("/terra/#tests"))
+push.send(phone, "a", "b", "desk")
+check("...or the trade desk", read(came.pop()[1])["notification"]["navigate"].endswith("/terra/#desk"))
 check("the headers the push service needs", (head["content-encoding"], int(head["ttl"]) > 0, head["urgency"] in ("normal", "high")), ("aes128gcm", True, True))
 
 # ── the pass that shows the message comes from this laptop ──────────────
@@ -146,6 +148,9 @@ push.tell({"a/7": ["nobody", "z"]})
 save_phones(phone)
 push.tell({"a/7": ["nobody", "z"]})
 check("a new phone does not get the old messages", heard(), [])
+push.tell({"One paper trader/1": ["one", "z"], "Two paper trader/1": ["two", "z"]}, "Two paper trader")
+check("a tap leads to where the trade is shown", {n["title"]: n["navigate"].split("#")[1] for n in (read(b)["notification"] for _, b in came)}, {"one": "tests", "two": "desk"})
+came.clear()
 
 # ── connecting a phone ──────────────────────────────────────────────────
 sent, push_send = [], push.send
@@ -173,6 +178,9 @@ for folder, text in (("One paper trader", '{"7": ["t", "x"]}'), ("Two paper trad
     (TMP / "bots" / folder).mkdir(parents=True)
     (TMP / "bots" / folder / "alerts.json").write_text(text, encoding="utf-8")
 check("every paper trader is heard, a broken file is skipped", server.news(), {"One paper trader/7": ["t", "x"], "Three paper trader/8": ["t3", "y"]})
+check("no copy trader: no trade desk", server.desk_file(), None)
+(TMP / "bots" / "Three paper trader" / "desk.json").write_text("{}", encoding="utf-8")
+check("the one with a desk.json has the trade desk", server.desk_file().parent.name, "Three paper trader")
 server.get_json = lambda *a, **k: {}
 server.lab = lambda: {}
 feed = server.terra()

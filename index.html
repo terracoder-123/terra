@@ -179,7 +179,7 @@ main{max-width:1280px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 40px;display:
 .btn{font:500 .72rem var(--mono);letter-spacing:.06em;padding:7px 12px;border:1px solid var(--rule-2);border-radius:2px;
   background:var(--hull);color:var(--text);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .btn:hover{border-color:var(--cyan);color:var(--cyan);text-decoration:none}
-.demo .live-only,.demo .local-only,.cloud .local-only,body:not(.cloud) .cloud-only{display:none!important}
+.demo .live-only,.demo .local-only,.cloud .local-only,body:not(.cloud) .cloud-only,.nodesk .desk-only{display:none!important}
 #alertBox p{margin:0 0 14px;max-width:60ch}
 #alertBox textarea{width:100%;height:5.6em;padding:10px;resize:none;font:.74rem/1.5 var(--mono);color:var(--dim);background:var(--void);
   border:1px solid var(--rule-2);border-radius:3px;word-break:break-all}
@@ -271,6 +271,55 @@ td.m{font-family:var(--mono);font-size:.8rem}
 .site a{font:.74rem var(--mono);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .site .ms{margin-left:auto;font:.74rem var(--mono);color:var(--dim);text-align:right}
 
+/* trade desk */
+#desk .bay-head::after{content:"";order:1;flex:0 0 100%} #desk .bay-head p{order:2;margin-top:-10px}            /* the text under the title, the buttons beside it */
+#desk .stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+#desk .panel p{margin:0}
+#deskKpis b{white-space:nowrap}
+#deskWarn:not(:empty){margin-bottom:14px;padding:13px 16px;border:1px solid var(--warn);border-radius:3px;color:var(--warn)} #deskWarn p{margin:0}
+#deskOpen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px;margin-bottom:14px}
+#deskOpen .acct-top b{font-size:1.5rem;letter-spacing:.03em}
+#deskOpen .acts,#deskWho .acts{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:16px}
+#desk .btn{min-height:38px;min-width:10em;justify-content:center;text-align:center}            /* "Press again" fits into every button */
+.btn.end{border-color:var(--bad);color:var(--bad)}
+.btn.armed{background:var(--warn);border-color:var(--warn);color:var(--void);font-weight:700}
+.pressing [data-act]{opacity:.5;pointer-events:none}
+/* from the stop on the left to the last target on the right, for a buy and a sell alike */
+.rail{position:relative;height:6px;margin-top:38px;border-radius:3px;background:var(--rule-2)}
+.rail i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--ok)}
+.rail i.down{background:var(--bad)}
+.rail b{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--dim)}
+.rail b.up{background:var(--ok)} .rail b.down{background:var(--bad)}
+.rail span{position:absolute;top:-27px;left:var(--at);transform:translateX(calc(var(--at)*-1));padding:0 7px;border-radius:2px;
+  font:700 .74rem/1.6 var(--mono);white-space:nowrap;background:var(--text);color:var(--void)}
+.levels{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font:.78rem var(--mono);color:var(--dim)}
+.levels b{font-weight:500;color:var(--text)}
+.levels .past{text-decoration:line-through;opacity:.6}
+#deskOpen p.real{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.move{display:flex;flex-wrap:wrap;gap:8px;max-width:350px;margin-top:10px}
+.move label{flex:1;display:grid;gap:4px;font:.72rem var(--mono);color:var(--dim)}
+.move input{width:100%;height:38px;padding:0 10px;font:.86rem var(--mono);color:var(--text);background:var(--void);border:1px solid var(--rule-2);border-radius:2px}
+#deskOpen details{flex:0 0 100%} .move .btn{flex:0 0 100%}
+summary.btn{width:max-content;list-style:none} summary.btn::-webkit-details-marker{display:none}
+/* the group's own words. What was read as part of a trade is bright, the rest of the talk is dim */
+.talk,.sigs{overflow-y:auto;overscroll-behavior:contain;padding-right:10px;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+.talk{max-height:max(70vh,1000px)} .sigs{max-height:430px}
+.talk h4{position:sticky;top:0;margin:0;padding:10px 0 6px;font:600 .9rem var(--display);letter-spacing:.04em;background:var(--hull);color:var(--text)}
+.msg{padding:10px 0 12px;border-bottom:1px solid var(--rule);color:var(--dim)}
+.msg.signal,.msg.change,.msg.odd{color:var(--text)}
+.msg header{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:.72rem var(--mono);color:var(--faint)}
+.msg .re{margin:6px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.84rem;color:var(--faint)}
+.msg .said{margin:4px 0 0;max-width:70ch;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .note{margin:6px 0 0;font:.76rem/1.5 var(--mono);color:var(--cyan)}
+.msg.odd .note{color:var(--warn)}
+.sig{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:.88rem}
+.sig b{font-weight:600} .sig>span{font:.86rem var(--mono)} .sig small{grid-column:1/-1;font:.72rem/1.5 var(--mono);color:var(--dim)}
+.sigs .empty{padding:16px 0 6px}
+#deskSaid{position:fixed;left:50%;bottom:22px;z-index:30;transform:translateX(-50%);display:flex;align-items:flex-start;gap:14px;width:max-content;max-width:min(640px,calc(100vw - 32px));
+  padding:13px 16px;border:1px solid var(--ok);border-radius:3px;background:var(--hull-2);box-shadow:0 20px 60px #000;overflow-wrap:anywhere}
+#deskSaid:empty{display:none} #deskSaid.no{border-color:var(--warn)}
+#deskSaid button{margin:-4px -6px 0 0;padding:2px 8px;border:0;background:none;color:var(--dim);font-size:1.1rem;cursor:pointer}
+
 /* quant */
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:8px 0;
   border-bottom:1px solid var(--rule);font:.8rem var(--mono)}
@@ -361,9 +410,10 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
 #lockBtn:hover{border-color:var(--cyan);color:var(--cyan)}
 
 @media (min-width:981px){#goldTiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:1365px){#nav kbd{display:none}}
+@media (max-width:1479px){#nav kbd{display:none}}
+@media (min-width:1360px) and (max-width:1639px){.cloud #mode{display:none}}       /* that badge is long: it would cover the last links. An old snapshot has its banner */
 /* no room for the links in a row: they drop down from the Menu button */
-@media (max-width:1239px){
+@media (max-width:1359px){
   #menuBtn{display:flex;align-items:center;gap:7px;margin-left:auto;height:38px;padding:0 15px;border:0;border-radius:99px;
     cursor:pointer;background:var(--cyan);color:var(--void);font:700 .76rem var(--mono);letter-spacing:.08em;text-transform:uppercase}
   #menuBtn::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
@@ -385,6 +435,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
   .hero{grid-template-columns:1fr}
   .dossier{max-width:420px;margin:0 auto;width:100%}
   .grid2{grid-template-columns:minmax(0,1fr)}
+  .talk,.sigs{max-height:70vh;overscroll-behavior:auto}
 }
 @media (max-width:560px){
   .units{grid-template-columns:1fr}
@@ -401,7 +452,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
 }
 </style>
 </head>
-<body>
+<body class="nodesk">
 <script>document.documentElement.classList.add("js")</script>
 <canvas id="rain" aria-hidden="true"></canvas>
 <div class="glow" aria-hidden="true"></div>
@@ -442,10 +493,11 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
     <a href="#stocks"><kbd>3</kbd>Stocks<small>Nasdaq and ASX, Shariah-screened</small></a>
     <a href="#quant"><kbd>4</kbd>Quant<small>The six top-ranked stocks each month</small></a>
     <a href="#gold"><kbd>5</kbd>Goldbrain<small>Gold bot on a demo account</small></a>
-    <a href="#paper"><kbd>6</kbd>Paper<span class="slim"> tests</span><small>New ideas, tested with pretend money</small></a>
-    <a href="#lab"><kbd>7</kbd>Skills Lab<small>The free course website</small></a>
-    <a href="#feed"><kbd>8</kbd>Activity<small>Latest trades from every system</small></a>
-    <a href="#alerts" class="slim cloud-only">Notifications<small>Paper trade news on your iPhone</small></a>
+    <a href="#desk" class="desk-only"><kbd>6</kbd><span id="deskNav">Trade desk</span><small>Gold signals from a group, copied</small></a>
+    <a href="#tests"><kbd>7</kbd><span class="slim">Other </span>tests<small>New ideas, tested with pretend money</small></a>
+    <a href="#lab"><kbd>8</kbd>Skills Lab<small>The free course website</small></a>
+    <a href="#feed"><kbd>9</kbd>Activity<small>Latest trades from every system</small></a>
+    <a href="#alerts" class="slim cloud-only">Notifications<small>Trade news on your iPhone</small></a>
   </nav>
   <div class="bar-r">
     <button id="lockBtn" class="live-only" type="button" title="Lock the deck (L)">Lock</button>
@@ -483,8 +535,8 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
 
     <div class="deck">
       <p class="eyebrow">Command deck</p>
-      <h1>Five systems.<br><em>One operator.</em></h1>
-      <p class="lede" id="lede">Linking to MIDAS, GOLDBRAIN, the stock book, the paper tests and AI Skills Lab…</p>
+      <h1><span id="heroN">Five</span> systems.<br><em>One operator.</em></h1>
+      <p class="lede" id="lede">Linking to MIDAS, GOLDBRAIN, the stock book, the tests and AI Skills Lab…</p>
       <div class="units" id="units"></div>
     </div>
   </section>
@@ -605,9 +657,30 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
     <div class="grid3" id="goldTiles"></div>
   </section>
 
-  <section class="bay" id="paper">
+  <section class="bay desk-only" id="desk">
     <div class="bay-head reveal">
-      <div><span class="code">SYS-03B · FORWARD TESTS</span><h2>Paper tests</h2></div>
+      <div><span class="code">SYS-03B · GOLD SIGNALS</span><h2 id="deskTitle">Trade desk</h2></div>
+      <span id="deskChip"></span>
+      <div class="acts local-only" id="deskActs"></div>
+      <p>It copies the group's gold signals. Here is what the group wrote, how it was read, and every trade that came of it. <span class="local-only">A button counts from the moment you press it.</span><span class="cloud-only">This copy is only for looking: the buttons are in Terra on your PC.</span></p>
+    </div>
+    <div class="kpis" id="deskKpis"></div>
+    <div id="deskWarn" role="alert"></div>
+    <div id="deskOpen"></div>
+    <div class="grid2">
+      <div class="panel"><h3>Messages from the group <span id="deskTalkN"></span></h3><div class="talk" id="deskTalk" tabindex="0" role="region" aria-label="Messages from the group"></div></div>
+      <div class="stack">
+        <div class="panel acct" id="deskWho"></div>
+        <div class="panel"><h3>Signals <span>pretend money, <b id="deskRisk"></b> at risk each</span></h3><div class="sigs" id="deskSigs" tabindex="0" role="region" aria-label="Signals"></div></div>
+        <div id="deskRecord"></div>
+      </div>
+    </div>
+    <div class="local-only" id="deskSaid" role="status"></div>
+  </section>
+
+  <section class="bay" id="tests">
+    <div class="bay-head reveal">
+      <div><span class="code">SYS-03C · FORWARD TESTS</span><h2>Other tests</h2></div>
       <span id="paperChip"></span>
       <p>Trading ideas tested on live prices with pretend money, $10,000 each. No orders are placed. What counts as good and when to stop was written down before the results came in.</p>
     </div>
@@ -642,14 +715,14 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
     <div class="bay-head reveal">
       <div><span class="code">YOUR IPHONE</span><h2>Notifications</h2></div>
       <span id="alertChip"></span>
-      <p>Your iPhone gets a message when a paper trade is taken, changes or closes, usually within 10 minutes. The laptop has to be on.</p>
+      <p>Your iPhone gets a message when a trade is taken, changes or closes, usually within 10 minutes. The laptop has to be on.</p>
     </div>
     <div class="panel reveal" id="alertBox"></div>
   </section>
 </main>
 
 <footer>
-  <span>All trading shown is simulated (paper or demo account). Nothing here is financial advice.</span>
+  <span>Trading shown is simulated (paper or demo account), unless it says real. Nothing here is financial advice.</span>
   <span><button type="button" id="helpBtn">Keyboard shortcuts <kbd>?</kbd></button> · <span id="updated">not yet updated</span></span>
 </footer>
 
@@ -657,7 +730,7 @@ body.locked .bar,body.locked main,body.locked footer,body.locked #demoBanner{vis
   <div class="panel">
     <h3 id="helpTitle">Keyboard shortcuts</h3>
     <dl>
-      <dt><kbd>1</kbd>–<kbd>8</kbd></dt><dd>Jump to a system</dd>
+      <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>Jump to a system</dd>
       <dt><kbd>R</kbd></dt><dd>Rescan every system now</dd>
       <dt><kbd>T</kbd></dt><dd>Back to the top</dd>
       <dt><kbd>L</kbd></dt><dd>Lock the deck</dd>
@@ -687,10 +760,13 @@ function ago(ms) {
   return s < 60 ? Math.round(s) + "s ago" : s < 3600 ? Math.round(s / 60) + "m ago"
        : s < 172800 ? Math.round(s / 3600) + "h ago" : Math.round(s / 86400) + "d ago";
 }
+const price = x => (+x).toLocaleString(undefined, {maximumFractionDigits: 2});
+const day = s => new Date(s * 1000).toLocaleString(undefined, {day: "numeric", month: "short", hour: "numeric", minute: "2-digit"});
+const put = (el, html) => { if (el._html !== html) el.innerHTML = el._html = html; };   // the page renews itself every 15 s: leave a button alone while it is in use
 const chip = ([k, t]) => `<span class="chip ${k}"><span class="dot"></span>${esc(t)}</span>`;
 
 // ?demo previews the public GitHub Pages version locally
-let D = null, demo = new URLSearchParams(location.search).has("demo"), first = true;
+let D = null, DK = null, demo = new URLSearchParams(location.search).has("demo"), first = true, landed = false;
 // cloud = GitHub Pages with an encrypted snapshot (server.py --set-publish-code)
 let cloud = false, SNAP = null, KEY = null;
 const SNAP_URL = location.hostname.endsWith("github.io")
@@ -727,11 +803,16 @@ function status(d) {
   const sites = Object.values(l.sites || {}), up = sites.filter(x => x.code && x.code < 400).length;
   const lab = !sites.length ? ["idle", "checking"] : up === sites.length ? ["ok", "all hosts up"]
     : up ? ["warn", up + "/" + sites.length + " hosts up"] : ["bad", "hosts down"];
-  const P = d.paper || [], hit = P.find(p => p.fall <= -p.stop), late = P.find(p => p._error || p.problem || d.ts - p.updated > 3600);
+  const K = copier(d), P = tests(d), hit = P.find(p => p.fall <= -p.stop), late = P.find(p => p._error || p.problem || d.ts - p.updated > 3600);
   const paper = !P.length ? ["idle", "no data yet"] : hit ? ["bad", hit.name + " reached its stop"]
     : late ? ["warn", "check " + late.name] : ["ok", "testing · paper"];
-  return {midas, gold, stocks, paper, lab};
+  const desk = K && (K._error || K.problem || DK?.real?.needs ? ["warn", "needs a look"] : d.ts - K.updated > 900 ? ["warn", "last look " + ago(K.updated * 1000)]
+    : K.fall <= -K.stop ? ["bad", "reached its stop"] : ["ok", (openNow(K) ? openNow(K) + " open" : "watching") + (DK?.real?.on ? " · real" : " · paper")]);
+  return {midas, gold, stocks, ...(desk && {desk}), paper, lab};
 }
+// the paper trader that copies a signal group has a part of its own, the trade desk. The others are under the tests
+const copier = d => (d.paper || []).find(p => p.desk), tests = d => (d.paper || []).filter(p => !p.desk);
+const openNow = K => DK?.trades?.filter(t => t.can.length && t.usd != null).length ?? K.open;       // with a real trade that outlived its paper one
 
 /* -------------------------------------------------------- animation */
 function countTo(el, to, fmt) {
@@ -840,7 +921,7 @@ function renderUnits(st) {
   const held = acc.filter(a => a.position === "IN STOCK").length;
   const sites = Object.values(l.sites || {}), upN = sites.filter(x => x.code && x.code < 400).length;
   const avgMs = sites.filter(x => x.ms).reduce((a, x, _, A) => a + x.ms / A.length, 0);
-  const P = D.paper || [];
+  const P = tests(D), K = copier(D);
   const units = [
     {id: "midas", name: "Midas", st: st.midas, fig: roi.equity_sol ?? 0, fmt: v => num(v, 3) + "<small>SOL</small>",
      sub: roi.roi_pct != null ? `<span class="${cls(roi.roi_pct)}">${sign(roi.roi_pct)}%</span> since start · ${(m.positions || []).length} open` : "no data",
@@ -849,13 +930,15 @@ function renderUnits(st) {
      sub: `${passed.length} of ${acc.length} pass the Shariah screen` + (screened.length < acc.length ? ` · ${acc.length - screened.length} pending` : "")},
     {id: "gold", name: "Goldbrain", st: st.gold, fig: (g.uptime_s || 0) / 3600, fmt: v => v.toFixed(1) + "<small>h up</small>",
      sub: esc(g.account || "no account") + (g.trades != null ? ` · ${g.trades} trades today` : "")},
+    ...(K ? [{id: "desk", name: esc(K.name) + " Trade", st: st.desk, fig: K.total || 0, fmt: v => usd(v) + "<small>on paper</small>",
+     sub: `${openNow(K) || "nothing"} open now · ${K.n || 0} finished`}] : []),
     {id: "lab", name: "AI Skills Lab", st: st.lab, fig: upN, fmt: v => Math.round(v) + `<small>/ ${sites.length || 2} hosts up</small>`,
      sub: avgMs ? `${Math.round(avgMs)} ms average response` : "checking hosts"},
-    {id: "paper", name: "Paper tests", st: st.paper, fig: P.reduce((a, p) => a + (p.total || 0), 0), fmt: v => usd(v) + "<small>on paper</small>",
+    {id: "tests", name: "Other tests", st: st.paper, fig: P.reduce((a, p) => a + (p.total || 0), 0), fmt: v => usd(v) + "<small>on paper</small>",
      sub: P.map(p => esc(p.name) + " " + (p._error ? "unreadable" : p.n ? usd(p.total) : "no trades yet")).join(" · ") || "no data yet"},
   ];
   const box = $("units");
-  if (!box.children.length) {
+  if (box.children.length !== units.length) {
     box.innerHTML = units.map(u => `<button type="button" class="unit" data-go="${u.id}">
       <span class="unit-top"><span class="unit-name">${u.name}</span><span data-chip></span></span>
       <span class="unit-fig" data-fig></span><span class="unit-sub" data-sub></span>
@@ -1088,11 +1171,8 @@ function renderGold(st) {
     tile("BACKUP", h.backup_ok_age_h != null ? h.backup_ok_age_h + " h" : "—", "since the last verified backup", h.backup_ok_age_h > 30 ? "down" : "");
 }
 
-function renderPaper(st) {
-  $("paperChip").innerHTML = chip(st.paper);
+function paperCard(p) {
   const fact = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
-  const day = s => new Date(s * 1000).toLocaleString(undefined, {day: "numeric", month: "short", hour: "numeric", minute: "2-digit"});
-  $("paperTests").innerHTML = (D.paper || []).map(p => {
     if (p._error) return `<div class="panel"><h3>${esc(p.name)}</h3><p class="empty">Its results can't be read: ${esc(p._error)}</p></div>`;
     const next = p.looks.find(l => l[0] > p.n), [look, goal] = next || p.looks[p.looks.length - 1];
     return `<div class="panel acct"><div class="acct-top"><b>${esc(p.name)}</b><span class="pill">${esc(p.market)}</span></div>
@@ -1106,8 +1186,132 @@ function renderPaper(st) {
       <h3>Latest trades</h3><div class="list">${(p.trades || []).slice(-5).reverse().map(t =>
         `<div class="li"><span class="s">${esc(t.side)}<small>${esc(t.why)} · ${ago(t.t * 1000)}</small></span><span class="v">${usd(t.usd)}</span></div>`).join("")
         || `<p class="empty">No trades yet.</p>`}</div></div>`;
-  }).join("") || `<p class="empty">No paper tests found.</p>`;
 }
+function renderPaper(st) {
+  $("paperChip").innerHTML = chip(st.paper);
+  $("paperTests").innerHTML = tests(D).map(paperCard).join("") || `<p class="empty">No tests found.</p>`;
+}
+
+/* -------------------------------------------------------- trade desk */
+// DK is the copy trader's desk.json: on this PC through /api/desk, on the phone out of the sealed snapshot. There it is only for looking, without the buttons.
+const act = (what, label, n = "", look = "") => `<button type="button" class="btn ${look}" data-act="${what}" data-n="${n}">${label}</button>`;
+const ONCE = ["check", "on", "metatrader"];           // these change no trade. Every other button wants a second press
+
+const made = (t, none) => t.usd == null || !t.closed && !DK.price ? none : usd(t.usd);       // without a live price nobody knows what an open trade is worth
+function tradeInfo(t) {
+  const going = t.usd != null && !t.closed, last = t.aims.at(-1), at = v => Math.max(0, Math.min(100, (v - t.stop) / (last - t.stop) * 100)).toFixed(1);
+  const from = at(t.entry), to = DK.price && at(DK.price), many = t.goals.length > 1;
+  return `<div class="acct-top"><b>${t.side} ${price(t.entry)}</b><span class="big">${going ? made(t, "") : ""}</span></div>
+    <div class="row"><span>${t.closed ? `Over on paper: ${esc(t.status)}. The real trade is still open.` : going ? `Open since ${day(t.opened)}${t.half ? ", half of it is closed" : ""}`
+      : `Waiting until gold is at ${price(t.entry)}${DK.price ? `, now it is at ${price(DK.price)}` : ""}`}</span><span>${t.mine ? "changed by you" : ""}</span></div>
+    ${going && DK.price ? `<div class="rail" aria-hidden="true"><i class="${t.usd < 0 ? "down" : ""}" style="left:${Math.min(from, to)}%;width:${Math.abs(to - from)}%"></i>
+      <b class="down" style="left:0"></b><b style="left:${from}%"></b>${t.aims.map(g => `<b class="up" style="left:${at(g)}%"></b>`).join("")}<span style="--at:${to}%">gold ${price(DK.price)}</span></div>` : ""}
+    ${t.closed ? "" : `<div class="levels"><span>stop <b class="down">${price(t.stop)}</b></span><span>entry <b>${price(t.entry)}</b></span>${t.goals.map((g, i) =>
+      `<span class="${t.aims.includes(g) ? "" : "past"}">target${many ? " " + (i + 1) : ""} <b class="up">${price(g)}</b></span>`).join("")}</div>`}
+    ${t.real ? `<p class="real"${/needs you/.test(t.real) ? ` style="color:var(--warn)"` : ""}>${esc(t.real)}</p>` : ""}`;
+}
+const tradeActs = t => (t.usd == null ? act("close", "Cancel this order", t.id, "end")
+    : act("close", t.closed ? "Close the real trade" : "Sell / close now", t.id, "end"))
+  + (t.can.includes("half") ? act("half", "Close half", t.id) : "")
+  + (t.can.includes("even") ? act("even", "Stop to the entry", t.id) : "")
+  + (t.can.includes("move") ? `<details><summary class="btn">New stop or target</summary><div class="move">
+      <label>Stop<input inputmode="decimal" autocomplete="off" value="${t.stop}"></label><label>Next target<input inputmode="decimal" autocomplete="off" value="${t.aims[0]}"></label>
+      ${act("move", "Set them", t.id)}</div></details>` : "");
+
+function renderDesk(st) {
+  const K = copier(D), hidden = document.body.classList.contains("nodesk");
+  document.body.classList.toggle("nodesk", !K);
+  if (hidden === !!K) openOne();                     // the part has just come or gone: the address may point to it
+  if (!K) return;
+  $("deskNav").textContent = $("deskTitle").textContent = K.name + " Trade";
+  $("deskChip").innerHTML = chip(st.desk);
+  put($("deskRecord"), paperCard(K));
+  if (demo) return;
+  if (!DK || DK._error) { put($("deskOpen"), `<p class="empty">${esc(DK ? DK._error : "Looking…")}</p>`); return; }
+  const going = DK.trades.filter(t => t.can.length), waiting = going.filter(t => t.usd == null).length, who = DK.login, box = $("deskOpen");
+  put($("deskActs"), act("check", "Check now") + (going.length ? act("all", "Close everything", "", "end") : ""));
+  $("deskKpis").innerHTML = [
+    ["Connected account", who ? `${who.real ? "Real" : "Demo"} …${esc(who.ends)}` : "None", who ? `${esc(who.broker)} · ${esc(who.balance)}` : "see below"],
+    ["Real trades", DK.real.on ? `<span class="up">On</span>` : "Off", DK.real.on ? "on this account" : "paper only"],
+    ["Gold", DK.price ? price(DK.price) : "—", DK.price ? "at the last look" : "no live price now"],
+    ["Open now", openNow(K), waiting ? `${waiting} waiting for the price` : "nothing is waiting"],
+    ["Result on paper", usd(K.total), `${K.won} of ${K.n} won`],
+    ["Last look", ago(DK.updated * 1000), "every 5 minutes"],
+  ].map(([k, v, sub]) => `<div class="kpi"><small>${k}</small><b>${v}</b><em>${sub}</em></div>`).join("");
+
+  put($("deskWarn"), [DK.problem && `Something did not work at the last look: ${DK.problem}. What you see uses what was saved earlier.`, DK.real.needs,
+    D.ts - DK.updated > 900 && `The last look was ${ago(DK.updated * 1000)}.${cloud ? "" : ` Press "Check now".`}`].filter(Boolean).map(x => `<p>${esc(x)}</p>`).join(""));
+
+  // one card for each open trade. Its figures are renewed on every look, its buttons only when other ones are possible
+  if (box._html) put(box, "");
+  box.querySelectorAll(":scope>*").forEach(c => { if (!going.some(t => t.id == c.dataset.trade)) { c.remove(); ready = Date.now() + 1000; } });
+  [...going].reverse().forEach(t => {
+    let c = box.querySelector(`[data-trade="${t.id}"]`);
+    if (!c) {
+      c = document.createElement("div"); c.className = "panel acct"; c.dataset.trade = t.id;
+      c.innerHTML = `<div></div><div class="acts local-only"></div>`; box.prepend(c); ready = Date.now() + 1000;
+    }
+    put(c.children[0], tradeInfo(t)); put(c.children[1], tradeActs(t));
+  });
+  if (!going.length) box.innerHTML = `<div class="panel"><p>Nothing is open. The next gold signal shows up here within ${cloud ? 10 : 5} minutes of its post.</p></div>`;
+
+  put($("deskWho"), `<h3>Connected account</h3>
+    <div class="big">${who ? `${who.real ? "Real" : "Demo"} account, ends with ${esc(who.ends)}` : "None"}</div>
+    <p>${who ? `${esc(who.broker)}, balance ${esc(who.balance)}. ${who.own ? "It is logged in to this copier's own MetaTrader." : "It is logged in to the first MetaTrader."}${DK.real.on ? "" : " Only the gold price comes from it."}`
+      : "Nobody is logged in to MetaTrader, or it does not answer."}</p>
+    <h3 style="margin:18px 0 0">Real trades</h3>
+    ${DK.real.text.split("\n").map(x => `<p>${esc(x)}</p>`).join("")}
+    <div class="acts local-only">${act("metatrader", "Open its MetaTrader")}${DK.real.on ? act("off", "Switch real trades off", "", "end") : act("on", "Switch real trades on…")}</div>`);
+
+  $("deskRisk").textContent = "$" + num(DK.risk);
+  const old = DK.trades.findIndex(t => !t.live);
+  put($("deskSigs"), DK.trades.map((t, i) => (i === old ? `<p class="empty">From before the live test, played back on past prices:</p>` : "")
+    + `<div class="sig"><b>${t.side} ${price(t.entry)}</b><span>${made(t, "—")}</span>
+      <small>${day(t.t)} · stop ${price(t.first)} · ${t.goals.length > 1 ? "targets" : "target"} ${t.goals.map(price).join(", ")}</small>
+      <small>${esc(t.status)}${t.half ? ", half closed" : ""}${t.mine ? " · changed by you" : ""}${t.gone ? " · deleted in the group" : ""}</small></div>`).join("") || `<p class="empty">No signals yet.</p>`);
+
+  let date = "";
+  const clock = s => new Date(s * 1000).toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"});
+  $("deskTalkN").textContent = `the newest ${DK.posts.length}`;
+  put($("deskTalk"), DK.posts.map(m => {
+    const d = new Date(m.t * 1000).toLocaleDateString(undefined, {weekday: "long", day: "numeric", month: "long"}), head = d === date ? "" : `<h4>${date = d}</h4>`;
+    return `${head}<article class="msg ${m.kind}"><header><time>${clock(m.t)}</time>${{signal: `<span class="pill in">signal</span>`, change: `<span class="pill yes">change</span>`, odd: `<span class="pill" style="color:var(--warn)">check it yourself</span>`}[m.kind] || ""}
+      ${m.edited ? `<span>edited ${day(m.edited)}</span>` : ""}${m.gone ? `<span class="down">deleted in the group</span>` : ""}</header>
+      ${m.re ? `<p class="re">↪ ${esc(m.re)}</p>` : ""}<p class="said">${esc(m.text)}</p>${m.note ? `<p class="note">${esc(m.note)}</p>` : ""}</article>`;
+  }).join("") || `<p class="empty">No messages yet.</p>`);
+}
+
+const say = (text, ok) => { const box = $("deskSaid"); box.className = "local-only" + (ok ? "" : " no"); box.innerHTML = text && `<span>${esc(text)}</span><button type="button" aria-label="Close this message">×</button>`; };
+$("deskSaid").addEventListener("click", e => { if (e.target.closest("button")) say(""); });
+let pressing = false, armed = null, ready = 0;       // ready: a double click is not two presses, and another card may just have moved under the mouse
+const calm = () => { if (!armed) return; clearTimeout(armed.t); armed.b.classList.remove("armed"); armed.b.textContent = armed.label; armed = null; };
+$("desk").addEventListener("input", calm);           // another price typed: the second press must show that one
+$("desk").addEventListener("keydown", e => { if (e.repeat && e.target.closest("[data-act]")) e.preventDefault(); });     // nor is a key held down
+$("desk").addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b || pressing || Date.now() < ready) return;
+  const what = b.dataset.act, n = b.dataset.n ? [+b.dataset.n] : [];
+  if (what === "move") n.push(...[...b.parentNode.querySelectorAll("input")].map(i => parseFloat(i.value.replace(/[ ,]/g, ""))));
+  if (!n.every(x => x > 0)) return say("Type a price, for example 3650.5.");
+  if (!ONCE.includes(what) && armed?.b !== b) {
+    calm(); ready = Date.now() + 500; armed = {b, label: b.textContent, t: setTimeout(calm, 6000)};
+    b.style.minWidth = b.getBoundingClientRect().width + "px";       // it stays where it is under the finger
+    b.classList.add("armed"); b.textContent = "Press again" + (what === "move" ? `: stop ${price(n[1])}, target ${price(n[2])}` : "");
+    return;
+  }
+  calm(); say("");
+  const label = b.textContent;
+  pressing = true; b.textContent = "One moment…"; $("desk").classList.add("pressing");
+  let a = {};
+  try {
+    const r = await fetch("api/desk", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({do: what, n})});
+    if (r.status === 401) return showLock("You were logged out. Nothing was sent.");
+    a = await r.json();
+  } catch { /* a says nothing: told below */ } finally {
+    pressing = false; ready = Date.now() + 1000; b.textContent = label; $("desk").classList.remove("pressing");
+  }
+  say(a.message || "No answer. Look at the trade before you try again.", a.ok);
+  load();
+});
 
 // push.py on the laptop sends them. Only an app opened from the Home Screen can have them, from iOS 18.4 on (there the iPhone shows them by itself, no service worker).
 let PM = null, SUB = null, subMark = "", pushErr = "";
@@ -1130,9 +1334,8 @@ function renderAlerts() {
     : !P.key ? `<p>Almost ready. The laptop still has to send its part. Try again in 5 minutes.</p>`
     : `<p>Tap the button, then tap Allow.</p><button type="button" class="lock-go">TURN ON</button>`)
     + (pushErr ? `<p style="color:var(--warn);margin-top:14px">That did not work: ${esc(pushErr)}</p>` : "");
-  const box = $("alertBox");
   $("alertChip").innerHTML = chip(on ? ["ok", "on"] : ["idle", "off"]);
-  if (box._html !== html) box.innerHTML = box._html = html;       // this runs every 15 s: leave a button alone while it is in use
+  put($("alertBox"), html);
 }
 $("alertBox").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -1176,7 +1379,7 @@ function renderFeed() {
     txt: `${r.side} ${r.syms.length > 1 ? r.syms.length + " stocks: " : ""}${r.syms.join(", ")}`, val: ""}));
   const lt = (D.gold || {}).last_trade;
   if (lt && lt.ago_s != null) ev.push({t: nowMs() - lt.ago_s * 1000, sys: "GOLDBRAIN", c: "gold", txt: `${lt.side} · ${lt.strategy}`, val: ""});
-  (D.paper || []).forEach(p => (p.trades || []).forEach(t => ev.push({t: t.t * 1000, sys: "PAPER", c: "",
+  (D.paper || []).forEach(p => (p.trades || []).forEach(t => ev.push({t: t.t * 1000, sys: p.desk ? esc(p.name) : "TESTS", c: "",
     txt: `${p.name} · ${t.side} · ${t.why}`, val: usd(t.usd)})));
   const c = (D.lab || {}).commit || {};
   if (c.ts) ev.push({t: Date.parse(c.ts), sys: "SKILLS LAB", c: "lab", txt: `Commit: ${c.msg}`, val: c.hash});
@@ -1188,7 +1391,7 @@ function renderFeed() {
 
 function renderHead(st) {
   const ok = Object.values(st).filter(s => s[0] === "ok").length, all = Object.keys(st).length;
-  $("plateSys").textContent = ok + "/" + all;
+  $("plateSys").textContent = ok + "/" + all; $("heroN").textContent = all > 5 ? "Six" : "Five";
   $("plateDot").style.color = ok === all ? css("--ok") : ok >= 2 ? css("--warn") : css("--bad");
   const age = snapAge(), stale = cloud && age > STALE_MIN;
   $("plateMode").textContent = demo ? "DEMO" : cloud ? "SNAPSHOT" : "LIVE";
@@ -1199,7 +1402,7 @@ function renderHead(st) {
   ban.hidden = !(demo || stale);
   ban.textContent = demo ? "Demo data. The live console runs privately on the operator's own machine and never publishes real figures."
     : `This snapshot is ${ageText(age)} old. The laptop may be off, asleep, or not running Terra, so statuses below may be out of date.`;
-  const names = {midas: "MIDAS", gold: "GOLDBRAIN", stocks: "Stock book", paper: "Paper tests", lab: "AI Skills Lab"};
+  const names = {midas: "MIDAS", gold: "GOLDBRAIN", stocks: "Stock book", desk: esc(copier(D)?.name) + " Trade", paper: "Other tests", lab: "AI Skills Lab"};
   const issues = Object.entries(st).filter(([, s]) => s[0] !== "ok").map(([k, s]) => `<b>${names[k]}</b>: ${esc(s[1])}`);
   $("lede").innerHTML = ok === all ? "Every system is up and reporting. Pick one to dig in, or let the deck refresh itself."
     : `<b>${ok} of ${all}</b> systems fully nominal. ${issues.join(" · ")}.`;
@@ -1211,7 +1414,7 @@ function render() {
   document.body.classList.toggle("demo", demo);
   document.body.classList.toggle("cloud", cloud);
   renderHead(st); renderUnits(st); renderMidas(st); renderTrend(); renderStocks(st); renderQuant();
-  renderGold(st); renderPaper(st); renderLab(st); renderFeed(); renderAlerts();
+  renderGold(st); renderDesk(st); renderPaper(st); renderLab(st); renderFeed(); renderAlerts();
   observeReveals();
   return st;
 }
@@ -1228,22 +1431,27 @@ async function load() {
   if (cloud) {
     if (!KEY) { showLock(); return null; }
     try {
-      const snap = await fetchSnap();
+      const snap = snapAge() > 5 ? await fetchSnap() : null;       // a new one comes every 5 minutes
       if (snap && snap.salt !== SNAP.salt) { KEY = null; SNAP = snap; showLock("The passphrase was changed. Enter the new one."); return null; }
       if (snap) { D = await openSnap(snap, KEY); SNAP = snap; }
     } catch { /* offline or mid-update: keep showing the last snapshot */ }
   } else if (!demo) {
-    try { D = await fetchJson("api/terra"); }
-    catch (e) {
+    try {
+      const [d, k] = await Promise.all([fetchJson("api/terra"), fetchJson("api/desk").catch(() => ({_error: "The signals can't be read right now."}))]);
+      D = d; if (!k._error || !DK) DK = k;
+    } catch (e) {
       if (e.message === "401") { showLock(); return null; }   // live server, no session
+      if (D) { $("mode").className = "badge demo"; $("mode").lastElementChild.textContent = "No answer · old data"; return null; }   // restarting: never fall back to made-up data
       SNAP = await fetchSnap().catch(() => null);               // no server: GitHub Pages
       if (SNAP) { cloud = true; document.body.classList.add("cloud"); showLock(); return null; }
       demo = true;
     }
   }
+  if (cloud && (!DK || D.desk && !D.desk._error)) DK = D.desk;       // one look that failed does not wipe what is there
   if (demo) D = D || await fetchJson("demo.json").catch(() => ({}));
   const st = render();
-  first = false;
+  if (!landed && !ONE_AT_A_TIME.matches) $(location.hash.slice(1))?.scrollIntoView({behavior: "instant"});     // the parts above have just grown
+  first = false; landed = true;
   if (!demo) { void ring.offsetWidth; ring.classList.add("run"); }
   return st;
 }
@@ -1279,7 +1487,7 @@ function showLock(msg) {
 }
 async function lockNow(msg) {
   if (!cloud) await fetch("api/lock", {method: "POST"}).catch(() => {});
-  D = null; KEY = null;
+  D = DK = null; KEY = null;
   showLock(msg || "Deck locked.");
 }
 async function submitCode() {
@@ -1406,9 +1614,10 @@ document.querySelectorAll("#stocks th[data-k]").forEach(th => th.addEventListene
   stockUI.dir = stockUI.k === th.dataset.k ? -stockUI.dir : -1; stockUI.k = th.dataset.k; renderStocks(status(D));
 }));
 
-// narrow screens show one system at a time: the one in the address (#paper), or the cards
+// narrow screens show one system at a time: the one in the address (#desk), or the cards
 function openOne(e) {
-  const t = $(location.hash.slice(1)), on = t && t.matches(".bay") ? t : $("top");
+  if (location.hash === "#paper") history.replaceState(null, "", "#desk");       // where the copy trader was before it got a part of its own: older links and messages lead there
+  const t = $(location.hash.slice(1)), on = t && t.matches(".bay") && !t.matches(".nodesk .desk-only") ? t : $("top");
   document.querySelectorAll("main>section").forEach(s => s.classList.toggle("now", s === on));
   if (!ONE_AT_A_TIME.matches) return;
   markNav(on.id === "top" ? "units" : on.id);
@@ -1429,7 +1638,7 @@ const help = $("help");
 const toggleHelp = on => { help.hidden = !(on ?? help.hidden); };
 $("helpBtn").addEventListener("click", () => toggleHelp(true));
 help.addEventListener("click", e => { if (e.target === help) toggleHelp(false); });
-const KEYS = {"1": "midas", "2": "trend", "3": "stocks", "4": "quant", "5": "gold", "6": "paper", "7": "lab", "8": "feed"};
+const KEYS = {"1": "midas", "2": "trend", "3": "stocks", "4": "quant", "5": "gold", "6": "desk", "7": "tests", "8": "lab", "9": "feed"};
 addEventListener("keydown", e => {
   if (!lockEl.hidden || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (KEYS[e.key]) jump(KEYS[e.key]);

@@ -30,7 +30,7 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 HERE = Path(__file__).resolve().parent
 FILE = Path(os.environ.get("TERRA_PUSH", HERE / "terra.push.json"))
 TOLD = Path(os.environ.get("TERRA_TOLD", HERE / "terra.told.json"))
-OPENS = "https://terracoder-123.github.io/terra/#paper"      # where a tap on a message leads
+OPENS = "https://terracoder-123.github.io/terra/#"           # where a tap on a message leads, with the part of the page
 CURVE = ec.SECP256R1()
 TRUST = ssl.create_default_context(cafile=certifi.where())     # Windows only loads Apple's authority once a Windows program asks for it
 
@@ -92,10 +92,10 @@ def laptop_pass(service: str, period: int) -> str:
     return f"vapid t={words}.{b64(r.to_bytes(32, 'big') + s.to_bytes(32, 'big'))}, k={b64(point(laptop_key()))}"
 
 
-def send(phone: dict, title: str, text: str) -> None:
+def send(phone: dict, title: str, text: str, part: str = "tests") -> None:
     """Raises HTTPError if the push service refuses it, another OSError if there is no way through."""
     # 8030 marks a message that the iPhone shows by itself (Declarative Web Push, iOS 18.4 and newer)
-    note = {"web_push": 8030, "notification": {"title": title, "body": text, "navigate": OPENS}}
+    note = {"web_push": 8030, "notification": {"title": title, "body": text, "navigate": OPENS + part}}
     to = urlsplit(phone["endpoint"])
     urllib.request.urlopen(urllib.request.Request(
         phone["endpoint"], seal(json.dumps(note).encode(), unb64(phone["p256dh"]), unb64(phone["auth"])),
@@ -104,15 +104,16 @@ def send(phone: dict, title: str, text: str) -> None:
 
 
 # ── what to tell ────────────────────────────────────────────────────────
-def tell(news: dict) -> None:
-    """Send what is new. news: {name: [title, text]}; a name is told again when its words change."""
+def tell(news: dict, desk: str = "") -> None:
+    """Send what is new. news: {"folder/trade": [title, text]}; a trade is told again when its words change.
+    desk: the folder whose trades are on the trade desk. The others are under the other tests."""
     told = json.loads(TOLD.read_text(encoding="utf-8")) if TOLD.exists() else dict(news)     # the first time, all of it is old news
     for name, words in news.items():
         if told.get(name) == words:
             continue
         for phone in setup()["phones"]:
             try:
-                send(phone, *words)
+                send(phone, *words, "desk" if name.split("/")[0] == desk else "tests")
                 print(time.strftime("%H:%M:%S"), "notification sent")
             except urllib.error.HTTPError as e:
                 if e.code == 429 or e.code >= 500:                # busy: the next round tries again
